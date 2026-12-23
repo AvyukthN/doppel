@@ -1,0 +1,4 @@
+# examples/lw_post/logs/
+.venv/
+__pycache__/
+.pytest_cache/

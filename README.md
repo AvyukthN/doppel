@@ -1,0 +1,9 @@
+# Doppel
+A framework to analyze large language model evaluation trajectories.
+
+## Motivation
+Frameworks like UK AISI's Inspect & Transluce's Docent allow for agent transcript analysis to monitor for eval-awareness, bugs in scaffolding/env, running evals etc. However, no existing tool focuses specifically on identifying patterns of reasoning to uncover agent motivations (or the weaker goal of understanding the reason for agent behaviors).
+
+Inspired by work on Model Forensics (Singh et al. 2026), we propose a generalized protocol to uncover patterns of reasoning and form & validate hypotheses of model motivations.
+
+
