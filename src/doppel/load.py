@@ -99,7 +99,7 @@ def _steps(sample: EvalSample, log: EvalLog) -> list[Step]:
     steps: list[Step] = []
     for index, message in enumerate(sample.messages):
         for type, text in _parts(message):
-            steps.append(Step(len(steps) + 1, message.role, type, index >= start, text))
+            steps.append(Step(len(steps) + 1, index, message.role, type, index >= start, text))
     return steps
 
 

@@ -9,6 +9,7 @@ class Step:
     """One piece of a message: its reasoning, its text, one tool call, or one tool result."""
 
     number: int  # position in the transcript, counting from 1
+    message: int  # index of the message it came from in the sample's message list, counting from 0
     role: str  # system, user, assistant or tool
     type: str  # reasoning, text, tool_call or tool_result (other Inspect content keeps its own type, e.g. image)
     generated: bool  # True if it happened during the run, False if it was given to the model
@@ -22,6 +23,15 @@ class Transcript:
     arm: str  # baseline or intervention
     outcome: str  # the label the eval's scorer gave
     steps: list[Step]
+
+
+@dataclass
+class Context:
+    """The task context shown to the judge, and what was taken out to build it."""
+
+    text: str
+    removed: list[tuple[str, str]]  # (arm, text) for each piece of prompt left out
+    flags: list[str]  # removals the user should check before any judge call
 
 
 @dataclass

@@ -52,6 +52,9 @@ def test_kimi_steps(kimi):
         run = [("reasoning", reasoning)] + ([("text", answer.text)] if answer.text.strip() else [])
 
         assert [(s.role, s.type) for s in t.steps[:17]] == prompt
+        # Messages 2, 6 and 12 hold text and a tool call, so they give two steps each.
+        assert [s.message for s in t.steps[:17]] == [0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        assert all(s.message == 15 for s in t.steps[17:])
         assert not any(s.generated for s in t.steps[:17])
         assert [(s.type, s.text) for s in t.steps[17:]] == run
         assert all(s.generated and s.role == "assistant" for s in t.steps[17:])
