@@ -7,7 +7,7 @@ Walkthrough: examples/lw_post/README.md
 
 from pathlib import Path
 
-from doppel import load, preview, render, task_context
+from doppel import load, preview, judge_text, task_context
 
 LOGS = Path(__file__).parent / "logs"
 
@@ -27,4 +27,4 @@ preview(context)
 #    The task context is long and shown above, so only the run is printed here.
 example = transcripts[0]
 print(f"\nJudge input for {example.arm} {example.id} (epoch {example.epoch}), outcome {example.outcome}, after the task context:\n")
-print(render(example, context).split("</task_context>\n", 1)[1])
+print(judge_text(example, context).split("</task_context>\n", 1)[1])

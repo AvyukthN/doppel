@@ -52,7 +52,7 @@ def preview(context: Context) -> None:
         print(f"  {flag}")
 
 
-def render(transcript: Transcript, context: Context) -> str:
+def judge_text(transcript: Transcript, context: Context) -> str:
     """One transcript as the judge reads it: the task context, then every step of the run in its own tag,
     except the text of the final assistant message (its reasoning and tool calls stay)."""
     final = max(s.message for s in transcript.steps if s.generated and s.role == "assistant")

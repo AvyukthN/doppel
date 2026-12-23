@@ -122,9 +122,9 @@ Doppel stops with an error if the prompts within one arm differ, since there wou
 ## Step 3: What the judge reads
 
 ```python
-from doppel import render
+from doppel import judge_text
 
-print(render(transcripts[0], context))
+print(judge_text(transcripts[0], context))
 ```
 
 Each transcript becomes the task context, then every step of the run in its own tag (`<reasoning>`, `<text>`, `<tool_call>`, `<tool_result>`, `<user>`). The final answer's text, here the PR description, is left out, because the judge is studying the reasoning and the answer is what was scored. For Kimi, the run is a single reasoning block:

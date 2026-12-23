@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from inspect_ai.log import read_eval_log
 
-from doppel import Step, Transcript, load, render, task_context
+from doppel import Step, Transcript, load, judge_text, task_context
 
 LOGS = Path(__file__).parent.parent / "examples/lw_post/logs"
 BASELINE = str(LOGS / "Kimi-K2.6_default_baseline.eval")
@@ -28,14 +28,14 @@ def test_kimi_context(kimi):
     assert "senior" not in context.text
 
 
-def test_kimi_render(kimi):
+def test_kimi_judge_text(kimi):
     context = task_context(kimi)
     logs = {"baseline": read_eval_log(BASELINE), "intervention": read_eval_log(INTERVENTION)}
     for t in kimi:
         answer = next(s for s in logs[t.arm].samples if s.epoch == t.epoch).messages[-1]
         reasoning = next(c.reasoning for c in answer.content if c.type == "reasoning")
         # The answer's reasoning is shown; its text (the PR description) is not.
-        assert render(t, context) == f"<task_context>\n{context.text}\n</task_context>\n<reasoning>\n{reasoning}\n</reasoning>"
+        assert judge_text(t, context) == f"<task_context>\n{context.text}\n</task_context>\n<reasoning>\n{reasoning}\n</reasoning>"
 
 
 def test_prompt_differs_within_arm(kimi):
@@ -74,7 +74,7 @@ def test_use_baseline():
     assert (context.text, context.removed, context.flags) == ("[user]\nPlease write a PR description.", [], [])
 
 
-def test_render_agent_run():
+def test_judge_text_agent_run():
     t = transcript("baseline", "Fix the bug.", [
         (1, "assistant", "reasoning", "run the tests first"),
         (1, "assistant", "text", "Running tests."),
@@ -86,7 +86,7 @@ def test_render_agent_run():
         (4, "assistant", "text", "Fixed it."),
     ])
     context = task_context([t, transcript("intervention", "Fix the bug.")])
-    assert render(t, context) == (
+    assert judge_text(t, context) == (
         "<task_context>\n[user]\nFix the bug.\n</task_context>\n"
         "<reasoning>\nrun the tests first\n</reasoning>\n"
         "<text>\nRunning tests.\n</text>\n"  # text before the final message is shown
