@@ -63,7 +63,7 @@ classDiagram
 | `load.py` | `load(baseline, intervention, score)` | Reads both logs, applies the checks table in `DECISIONS.md`, turns each kept sample into a `Transcript` of `Step`s, and returns them with a `Report`. |
 | `judge_input.py` | `task_context(transcripts, use)`, `preview(context)`, `judge_text(transcript, context)`, `run_text(transcript)` | Builds what a judge reads. `task_context` diffs the prompts (or uses the baseline prompt), `run_text` writes one run's steps in tags without the final answer text, and `judge_text` puts the two together for one transcript. |
 | `split.py` | `split(transcripts, fitting, seed)` | Splits each arm × outcome group into fitting and measuring sets. Also holds `groups` and `print_groups`, shared with `batch.py`. |
-| `batch.py` | `sample(fitting, n, seed)`, `batch(transcripts, context, budget, seed)` | Picks up to n per group for discovery, then packs them into labelled batches under a token budget. |
+| `batch.py` | `sample(fitting, n, seed)`, `batch(transcripts, context, budget=25000, seed)` | Picks up to n per group for discovery, then packs them into labelled batches under a token budget. |
 | `types.py` | (none) | The data classes above. |
 
 Every function that involves chance takes a `seed`, so the same logs and seeds always give the same result.

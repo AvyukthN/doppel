@@ -55,7 +55,7 @@ In the "fitting" group for each arm x outcome category we intentionally sample a
 
 ### Random batching for discovery
 - we intend to pass a group of transcripts to a discovery model and ask that discovery model to then enumerate distinct patterns of reasoning
-- To minmize bias introduced by the model inferring each arm x category group, we remove arm x outcome labels and after sampling n transcripts from each one, we pool all transcripts and randomly assign them to k batches with equal # of tokens -> the patterns found are added to a list where similar ones are later merged before being added to the final codebook
+- To minmize bias introduced by the model inferring each arm x category group, we remove arm x outcome labels and after sampling n transcripts from each one, we pool all transcripts and after random shuffle assign to batches in order till the current transcript exceeds current batch's token budget (~20-30k max per batch - default reccomendation) -> the patterns found are added to a list where similar ones are later merged before being added to the final codebook
 
 ### Merging
 - after patterns of thinking are uncovered in each batch by the discovery model, we enumerate them all in a list, merge similar patterns, and add the result to a "codebook"

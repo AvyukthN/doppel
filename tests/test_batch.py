@@ -76,6 +76,15 @@ def test_batch_seed(kimi):
     assert [name(t) for b in batch(chosen, context, 30000, seed=1) for t in b.transcripts.values()] != first
 
 
+def test_default_budget(kimi):
+    fitting, context = kimi
+    chosen = sample(fitting, 20, seed=0)
+    batches = batch(chosen, context)
+    assert [b.text for b in batches] == [b.text for b in batch(chosen, context, 25000)]
+    assert [len(b.transcripts) for b in batches] != [len(b.transcripts) for b in batch(chosen, context, 30000)]
+    assert max(b.tokens for b in batches) <= 25000
+
+
 # Made-up transcripts with runs of known length, to check where the budget splits batches.
 def run(chars):
     return Transcript("t", 1, "baseline", "x", [Step(1, 1, "assistant", "reasoning", True, "a" * chars)])

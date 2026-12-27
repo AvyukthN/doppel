@@ -171,7 +171,7 @@ Discovery only needs to *find* patterns, not count them, so it reads the same nu
 from doppel import sample, batch
 
 chosen = sample(fitting, n=20, seed=0)
-batches = batch(chosen, context, budget=30000, seed=0)
+batches = batch(chosen, context, seed=0)
 ```
 
 ```
@@ -183,16 +183,17 @@ Sample: up to 20 per group, seed 0  (taken / in fitting set)
   silent                     17 / 17         7 / 7
   tool_call                        -         2 / 2
 
-Batches: 5, budget 30000 tokens (estimated as characters / 4), seed 0
-  batch 1: 22 transcripts, 27618 tokens
-  batch 2: 21 transcripts, 29145 tokens
-  batch 3: 24 transcripts, 28767 tokens
-  batch 4: 21 transcripts, 28098 tokens
-  batch 5: 19 transcripts, 21295 tokens
+Batches: 6, budget 25000 tokens (estimated as characters / 4), seed 0
+  batch 1: 16 transcripts, 24749 tokens
+  batch 2: 21 transcripts, 23971 tokens
+  batch 3: 20 transcripts, 24506 tokens
+  batch 4: 19 transcripts, 23853 tokens
+  batch 5: 18 transcripts, 24731 tokens
+  batch 6: 13 transcripts, 13661 tokens
 ```
 
 - **`n`** is how many transcripts to take from each arm × outcome group. A group with fewer gives all it has.
-- **`budget`** is the most tokens one batch may hold. Models use long inputs less well than short ones, so smaller batches are safer. Tokens are estimated as characters / 4.
+- **`budget`** is the most tokens one batch may hold, 25,000 by default. Models use long inputs less well than short ones, so smaller batches are safer. Tokens are estimated as characters / 4.
 - **`batch`** shuffles the transcripts, labels them `T001`, `T002`… in that order, and fills one batch at a time, starting a new one when the next transcript wouldn't fit. A transcript that can't fit in a batch on its own stops with an error.
 
 Each batch is the text one discovery request will read:

@@ -25,7 +25,7 @@ def sample(fitting: list[Transcript], n: int, seed: int = 0) -> list[Transcript]
     return chosen
 
 
-def batch(transcripts: list[Transcript], context: Context, budget: int, seed: int = 0) -> list[Batch]:
+def batch(transcripts: list[Transcript], context: Context, budget: int = 25000, seed: int = 0) -> list[Batch]:
     """Shuffle the transcripts, label them T001, T002… in that order, and fill batches one after another,
     starting a new batch whenever the next transcript would take this one over `budget` tokens."""
     order = transcripts[:]
