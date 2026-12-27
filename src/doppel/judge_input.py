@@ -53,10 +53,15 @@ def preview(context: Context) -> None:
 
 
 def judge_text(transcript: Transcript, context: Context) -> str:
-    """One transcript as the judge reads it: the task context, then every step of the run in its own tag,
-    except the text of the final assistant message (its reasoning and tool calls stay)."""
+    """One transcript as the judge reads it: the task context, then the run (see run_text)."""
+    return f"<task_context>\n{context.text}\n</task_context>\n" + run_text(transcript)
+
+
+def run_text(transcript: Transcript) -> str:
+    """Every step of the run in its own tag, except the text of the final assistant message
+    (its reasoning and tool calls stay)."""
     final = max(s.message for s in transcript.steps if s.generated and s.role == "assistant")
-    parts = [f"<task_context>\n{context.text}\n</task_context>"]
+    parts = []
     for step in transcript.steps:
         if not step.generated or (step.message == final and step.type == "text"):
             continue

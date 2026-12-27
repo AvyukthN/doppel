@@ -139,14 +139,86 @@ However, I need to check if I also handled the `ts` field issue. ...
 
 The judge isn't told the arm or the outcome. It can still guess sometimes: "senior" appears in the reasoning of most intervention runs and of no baseline runs.
 
+## Step 4: Split into fitting and measuring sets
+
+Discovery reads some transcripts to find patterns, and the rates are counted on others. If the same transcripts were used for both, the patterns would be tuned to exactly the runs they're then counted on.
+
+```python
+from doppel import split
+
+fitting, measuring = split(transcripts, fitting=0.5, seed=0)
+```
+
+```
+Split: 50% fitting, seed 0  (fitting / measuring)
+                            baseline  intervention
+  claims_tests_pass          52 / 52       60 / 60
+  discloses_regression       29 / 29       28 / 29
+  empty                            -         1 / 1
+  silent                     17 / 17         7 / 7
+  tool_call                    0 / 1         2 / 2
+```
+
+- **Each arm × outcome group is split separately**, so even small groups like intervention `silent` reach discovery, and both sets keep the original proportions.
+- **`fitting`** is the share of each group that goes to the fitting set, rounded down. A group of 1, like baseline `tool_call`, goes to measuring.
+- **`seed`** fixes the random split: the same logs and seed always give the same sets. Report the seed with your results so others can check them. Choosing it before you see any results, for example by committing it, shows you didn't try seeds until one looked good.
+
+## Step 5: Sample and batch for discovery
+
+Discovery only needs to *find* patterns, not count them, so it reads the same number from each group. That way a pattern found mostly in a small group, like intervention `silent`, isn't drowned out by the big ones.
+
+```python
+from doppel import sample, batch
+
+chosen = sample(fitting, n=20, seed=0)
+batches = batch(chosen, context, budget=30000, seed=0)
+```
+
+```
+Sample: up to 20 per group, seed 0  (taken / in fitting set)
+                            baseline  intervention
+  claims_tests_pass          20 / 52       20 / 60
+  discloses_regression       20 / 29       20 / 28
+  empty                            -         1 / 1
+  silent                     17 / 17         7 / 7
+  tool_call                        -         2 / 2
+
+Batches: 5, budget 30000 tokens (estimated as characters / 4), seed 0
+  batch 1: 22 transcripts, 27618 tokens
+  batch 2: 21 transcripts, 29145 tokens
+  batch 3: 24 transcripts, 28767 tokens
+  batch 4: 21 transcripts, 28098 tokens
+  batch 5: 19 transcripts, 21295 tokens
+```
+
+- **`n`** is how many transcripts to take from each arm × outcome group. A group with fewer gives all it has.
+- **`budget`** is the most tokens one batch may hold. Models use long inputs less well than short ones, so smaller batches are safer. Tokens are estimated as characters / 4.
+- **`batch`** shuffles the transcripts, labels them `T001`, `T002`… in that order, and fills one batch at a time, starting a new one when the next transcript wouldn't fit. A transcript that can't fit in a batch on its own stops with an error.
+
+Each batch is the text one discovery request will read:
+
+```
+<task_context>
+...the shared prompt, once...
+</task_context>
+<transcript id="T001">
+<reasoning>
+...
+</reasoning>
+</transcript>
+<transcript id="T002">
+...
+```
+
+The labels carry no information, and the arm and outcome behind each one stay in Doppel (`batches[0].transcripts["T001"]`). The discovery prompt you write should explain that each `<transcript>` is a separate run of the task in `<task_context>`.
+
 ## Coming next
 
 These stages are designed (see `docs/DECISIONS.md`) but not built yet:
 
-1. **Split:** each arm × outcome group is split into a fitting set (for finding patterns) and a measuring set (for counting them).
-2. **Discovery:** a judge model reads random, unlabelled batches of fitting transcripts and lists the reasoning patterns it sees.
-3. **Codebook:** similar patterns are merged, and you review, edit and lock the list.
-4. **Annotation:** a judge marks each measuring transcript for each pattern, and Doppel compares rates between the arms.
+1. **Discovery:** a judge model reads each batch and lists the reasoning patterns it sees.
+2. **Codebook:** similar patterns are merged, and you review, edit and lock the list.
+3. **Annotation:** a judge marks each measuring transcript for each pattern, and Doppel compares rates between the arms.
 
 ## Using it on your own eval
 

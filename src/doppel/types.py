@@ -35,6 +35,15 @@ class Context:
 
 
 @dataclass
+class Batch:
+    """One discovery request's transcripts: the shared task context once, then each run under a neutral label."""
+
+    text: str
+    transcripts: dict[str, Transcript]  # label (e.g. "T001") -> transcript; the judge sees only the label
+    tokens: int  # estimated as characters / 4, rounded up
+
+
+@dataclass
 class Issue:
     arm: str
     case: str  # e.g. "no reasoning"; see the table in docs/DECISIONS.md
