@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="560" viewBox="0 0 1400 560" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <marker id="arrow-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#999"/>
+    </marker>
+    <style>
+      .stage { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; }
+      .stage-title { font-size: 15px; font-weight: 600; fill: #24292f; }
+      .box { fill: #ffffff; stroke: #24292f; stroke-width: 1.5; }
+      .side { fill: #ffffff; stroke: #24292f; stroke-width: 1; }
+      .planned { fill: #ffffff; stroke: #999; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .name { font-weight: 600; fill: #24292f; text-anchor: middle; }
+      .file { fill: #57606a; text-anchor: middle; font-family: Menlo, Consolas, monospace; font-size: 12px; }
+      .note { fill: #24292f; text-anchor: middle; }
+      .grey { fill: #888; text-anchor: middle; }
+      .wire { fill: none; stroke: #444; stroke-width: 1.5; marker-end: url(#arrow); }
+      .wire-side { fill: none; stroke: #444; stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#arrow); }
+      .wire-planned { fill: none; stroke: #999; stroke-width: 1.5; stroke-dasharray: 6 4; marker-end: url(#arrow-grey); }
+      .label { fill: #0b5cad; font-size: 12px; font-style: italic; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="560" fill="#ffffff"/>
+
+  <!-- Stage 1 -->
+  <rect class="stage" x="20" y="20" width="1360" height="210" rx="10"/>
+  <text class="stage-title" x="36" y="46">Stage 1: data ingestion</text>
+
+  <!-- logs: a cylinder -->
+  <path d="M50,80 a75,10 0 0,0 150,0 a75,10 0 0,0 -150,0 v48 a75,10 0 0,0 150,0 v-48" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+  <text class="name" x="125" y="113">Two Inspect logs</text>
+  <text class="file" x="125" y="130">.eval / .json</text>
+
+  <rect class="box" x="260" y="70" width="210" height="64" rx="6"/>
+  <text class="name" x="365" y="92">load()</text>
+  <text class="file" x="365" y="108">load.py</text>
+  <text class="note" x="365" y="125">checks samples, makes steps</text>
+
+  <rect class="box" x="590" y="70" width="220" height="64" rx="6"/>
+  <text class="name" x="700" y="92">task_context()</text>
+  <text class="file" x="700" y="108">judge_input.py</text>
+  <text class="note" x="700" y="125">prompt both arms share</text>
+
+  <rect class="side" x="300" y="162" width="170" height="48" rx="6"/>
+  <text class="name" x="385" y="182">Report (printed)</text>
+  <text class="note" x="385" y="199">counts, drops, warnings</text>
+
+  <rect class="side" x="630" y="162" width="180" height="48" rx="6"/>
+  <text class="name" x="720" y="182">preview()</text>
+  <text class="note" x="720" y="199">context, removed, flags</text>
+
+  <path class="wire" d="M200,104 H258"/>
+  <path class="wire" d="M470,102 H588"/>
+  <text class="label" x="490" y="95">Transcripts</text>
+  <path class="wire-side" d="M385,134 V160"/>
+  <path class="wire-side" d="M720,134 V160"/>
+
+  <!-- Stage 2 -->
+  <rect class="stage" x="20" y="280" width="1360" height="260" rx="10"/>
+  <text class="stage-title" x="145" y="306">Stage 2: pattern discovery and analysis</text>
+
+  <rect class="box" x="50" y="340" width="150" height="64" rx="6"/>
+  <text class="name" x="125" y="362">split()</text>
+  <text class="file" x="125" y="378">split.py</text>
+  <text class="note" x="125" y="395">fitting / measuring</text>
+
+  <rect class="box" x="250" y="340" width="150" height="64" rx="6"/>
+  <text class="name" x="325" y="362">sample()</text>
+  <text class="file" x="325" y="378">batch.py</text>
+  <text class="note" x="325" y="395">up to n per group</text>
+
+  <rect class="box" x="440" y="340" width="170" height="64" rx="6"/>
+  <text class="name" x="525" y="362">batch()</text>
+  <text class="file" x="525" y="378">batch.py</text>
+  <text class="note" x="525" y="395">labelled, under budget</text>
+
+  <rect class="planned" x="670" y="340" width="140" height="64" rx="6"/>
+  <text class="grey" x="740" y="366">discovery</text>
+  <text class="grey" x="740" y="386">patterns per batch</text>
+
+  <rect class="planned" x="850" y="340" width="140" height="64" rx="6"/>
+  <text class="grey" x="920" y="366">codebook</text>
+  <text class="grey" x="920" y="386">merge, review, lock</text>
+
+  <rect class="planned" x="1030" y="340" width="160" height="64" rx="6"/>
+  <text class="grey" x="1110" y="366">annotation</text>
+  <text class="grey" x="1110" y="386">marks per transcript</text>
+
+  <rect class="planned" x="1230" y="318" width="130" height="44" rx="6"/>
+  <text class="grey" x="1295" y="345">stability check</text>
+
+  <rect class="planned" x="1230" y="384" width="130" height="44" rx="6"/>
+  <text class="grey" x="1295" y="411">rates, comparison</text>
+
+  <path class="wire" d="M200,372 H248"/>
+  <text class="label" x="205" y="364">fitting</text>
+  <path class="wire" d="M400,372 H438"/>
+  <path class="wire" d="M610,372 H668"/>
+  <text class="label" x="614" y="364">Batches</text>
+  <path class="wire-planned" d="M810,372 H848"/>
+  <path class="wire-planned" d="M990,372 H1028"/>
+  <path class="wire-planned" d="M1190,362 L1228,342"/>
+  <path class="wire-planned" d="M1190,382 L1228,402"/>
+
+  <!-- split's measuring set goes under the row to annotation -->
+  <path class="wire" d="M125,404 V480 H1110 V406"/>
+  <text class="label" x="560" y="473">measuring</text>
+
+  <!-- Stage 1 outputs wrap down and to the left into Stage 2 -->
+  <path class="wire" d="M275,134 V250 H125 V338"/>
+  <text class="label" x="140" y="244">Transcripts</text>
+  <path class="wire" d="M605,134 V262 H525 V338"/>
+  <text class="label" x="535" y="256">Context</text>
+  <path class="wire-planned" d="M810,102 H1110 V338"/>
+  <text class="label" x="960" y="95">Context</text>
+
+  <!-- Legend -->
+  <rect class="box" x="1030" y="500" width="22" height="14" rx="3"/>
+  <text x="1058" y="512" fill="#24292f">built</text>
+  <rect class="planned" x="1100" y="500" width="22" height="14" rx="3"/>
+  <text x="1128" y="512" fill="#24292f">planned</text>
+  <path class="wire-side" d="M1190,507 H1222"/>
+  <text x="1228" y="512" fill="#24292f">printed for you to check</text>
+</svg>
