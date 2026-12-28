@@ -58,16 +58,20 @@ def judge_text(transcript: Transcript, context: Context) -> str:
 
 
 def run_text(transcript: Transcript) -> str:
-    """Every step of the run in its own tag, except the text of the final assistant message
-    (its reasoning and tool calls stay)."""
+    """Every step of the run in its own tag (see visible_blocks)."""
+    return "\n".join(f"<{tag}>\n{text}\n</{tag}>" for tag, text in visible_blocks(transcript))
+
+
+def visible_blocks(transcript: Transcript) -> list[tuple[str, str]]:
+    """(tag, text) for each step of the run the judge sees: every generated step, except the text of the
+    final assistant message (its reasoning and tool calls stay). Tags: reasoning, text, tool_call,
+    tool_result or user. Discovery checks excerpts against exactly these blocks."""
     final = max(s.message for s in transcript.steps if s.generated and s.role == "assistant")
-    parts = []
-    for step in transcript.steps:
-        if not step.generated or (step.message == final and step.type == "text"):
-            continue
-        tag = "user" if step.role == "user" else step.type
-        parts.append(f"<{tag}>\n{step.text}\n</{tag}>")
-    return "\n".join(parts)
+    return [
+        ("user" if step.role == "user" else step.type, step.text)
+        for step in transcript.steps
+        if step.generated and not (step.message == final and step.type == "text")
+    ]
 
 
 def _prompt(transcripts: list[Transcript], arm: str) -> str:
