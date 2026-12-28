@@ -16,4 +16,4 @@ jobs:
       - name: Type check
         run: uv run pyright
       - name: Tests
-        run: uv run pytest -q tests  # examples/lw_post/test_convert.py needs raw experiment data that is not in the repo
+        run: uv run pytest -q tests benchmarks  # examples/lw_post/test_convert.py needs raw experiment data that is not in the repo
