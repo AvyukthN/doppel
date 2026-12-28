@@ -5,7 +5,9 @@ description = "A system for forming & testing hypotheses of agent motivations fr
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.25.0",
     "inspect-ai>=0.3.298",
+    "jsonschema>=4.26.0",
 ]
 
 [build-system]
