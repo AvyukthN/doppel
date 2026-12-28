@@ -66,7 +66,7 @@ In the "fitting" group for each arm x outcome category we intentionally sample a
 - After producing a codebook of patterns we pass them to the annotation model and annotate the transcripts not read in the fitting set and the entire measuring set. We then compare the relative proportions of each pattern in the non-read fitting set and compare to the relative proportions of each pattern in the measuring set. 
 
 ### Discovery Stage Retries & Resume Behavior
-- modify call-hashing to include a call-id as input so that intentional duplicate call requests are honored
+- modify call-hashing to include an item-ID + replicate number as input so that intentional duplicate call requests are honored
 - a resume is the same as a run since the behavior is the same
 - on rate-limit, server/overload, and network/timeout errors, the Anthropic SDK has a max_retries & timeout parameters we can set (exponential backoff & jitter also implemented, though the jitter is completely stateless -> can/should we implement adaptive concurrency here?)
     - we set max_retries to 4
@@ -75,6 +75,7 @@ In the "fitting" group for each arm x outcome category we intentionally sample a
 - we don't retry on rate-limit, server/overload, and network/timeout, we just append final outcome of calls with those errors to the call log (intermediate errors not returned by SDK)
 - we have max 2 retries for refusals (returned with stop_reason set to refusal), responses cutoff at length limit (can check using max_tokens param), and any outputs taht don't match a successful return JSON schema -> initial params must be altered by user for a rerun to retry these as call log will record them as having exhausted all retries and final
 - we do NOT retry on a bad request (400, 401, 403, 404) -> initial params must be altered by user for a rerun to retry these as call log will record them as final
+- 401, 402, 403, 404 errors stop the entire run since a bad API key or model name that result in such errors would fail on every call
 - for each response of the SDK, we append the repsonse with appropriate flags to the call log and the runner on a run on resume checks the call log for the latest state of each requested call and either reruns the call or not based on its most recent flag
     - for refusals, cutoff answers, and schema mismatches, we log the attempt with the attempt number and immediately attempt a retry (given we are under the max-retry cap) 
 - 3 types of call flags in call-log
@@ -85,15 +86,14 @@ In the "fitting" group for each arm x outcome category we intentionally sample a
 | Error | How we detect it | Retried by | Tries per run | If it still fails | Next run |
 |---|---|---|---|---|---|
 | Rate limited | HTTP 429 | SDK (exponential backoff + jitter, honours `Retry-After`) | 5 (1 + 4 retries) | logged `todo` | retried |
-| Server error / overloaded | HTTP 5xx, 529 | SDK | 5 | logged `todo` | retried |
+| Server error / overloaded | HTTP 5xx, 529, 408, 409 | SDK | 5 | logged `todo` | retried |
 | Network error / timeout | connection error, or no response within 5 min | SDK | 5 | logged `todo` | retried |
 | Bad request | HTTP 400 | never retried | 1 | logged `final` | skipped (unless `--rerun-final`) |
-| Auth / permission / not found | HTTP 401, 403, 404 | never retried | 1 | logged `final`, and the run stops | skipped (unless `--rerun-final`) |
+| Auth / no credits /permission / not found | HTTP 401, 402, 403, 404 | never retried | 1 | logged `final`, and the run stops | skipped (unless `--rerun-final`) |
 | Refusal | `stop_reason` = `refusal` | our runner | 3 (1 + 2 retries) | logged `final` | skipped (unless `--rerun-final`) |
 | Cut off | `stop_reason` = `max_tokens` | our runner | 3 | logged `final` | skipped (unless `--rerun-final`) |
 | Invalid output | output fails the JSON schema, or `stop_reason` = `schema_enforcement_failed` | our runner | 3 | logged `final` | skipped (unless `--rerun-final`) |
 
-- 401, 403, 404 errors stop the entire run since a bad API key or model name that result in such errors would fail on every call
 - we add --rerun-final as a flag option on run commands that reruns any failed calls that have exhausted all their retries in the call log
 
 
