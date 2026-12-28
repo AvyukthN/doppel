@@ -46,9 +46,9 @@ def test_kimi_steps(kimi):
               ("tool", "tool_result"), ("assistant", "tool_call"), ("tool", "tool_result"), ("user", "text")]
     logs = {"baseline": read_eval_log(BASELINE), "intervention": read_eval_log(INTERVENTION)}
     for t in transcripts:
-        sample = next(s for s in logs[t.arm].samples if s.epoch == t.epoch)
+        sample = next(s for s in logs[t.arm].samples or [] if s.epoch == t.epoch)
         answer = sample.messages[-1]
-        reasoning = next(c.reasoning for c in answer.content if c.type == "reasoning")
+        reasoning = next(c.reasoning for c in answer.content if isinstance(c, ContentReasoning))
         run = [("reasoning", reasoning)] + ([("text", answer.text)] if answer.text.strip() else [])
 
         assert [(s.role, s.type) for s in t.steps[:17]] == prompt
@@ -63,16 +63,23 @@ def test_kimi_steps(kimi):
 
 # Broken logs, made from the first 6 samples of each Kimi log. Written as .json because
 # a .eval file keeps only one sample per (id, epoch), so a repeat could not be tested.
-def broken(tmp_path, change):
+def broken(tmp_path, change) -> tuple[str, str]:
     paths = []
     for arm, path in [("baseline", BASELINE), ("intervention", INTERVENTION)]:
         log = read_eval_log(path)
-        log.samples = log.samples[:6]
+        log.samples = (log.samples or [])[:6]
         if arm == "intervention":
             change(log)
         paths.append(str(tmp_path / f"{arm}.json"))
         write_eval_log(log, paths[-1])
-    return paths
+    return paths[0], paths[1]
+
+
+def test_log_with_no_samples(tmp_path):
+    def change(log):
+        log.samples = []
+    with pytest.raises(ValueError, match="The intervention log has no samples"):
+        load(*broken(tmp_path, change), "outcome")
 
 
 def test_same_log_both_arms():

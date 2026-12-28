@@ -15,6 +15,9 @@ from doppel.types import Issue, Report, Step, Transcript
 def load(baseline: str, intervention: str, score: str) -> tuple[list[Transcript], Report]:
     """Read both logs. `score` names the scorer whose label is each transcript's outcome."""
     logs = {"baseline": read_eval_log(baseline), "intervention": read_eval_log(intervention)}
+    for arm, log in logs.items():
+        if not log.samples:
+            raise ValueError(f"The {arm} log has no samples: {log.location}")
     if logs["baseline"].eval.eval_id == logs["intervention"].eval.eval_id:
         raise ValueError(f"The same log was passed as both arms: {baseline}, {intervention}")
 
@@ -30,25 +33,26 @@ def _compare_arms(logs: dict[str, EvalLog], report: Report) -> None:
     for what, b_value, i_value in [
         ("model", b.eval.model, i.eval.model),
         ("settings", b.plan.config, i.plan.config),
-        ("sample count", len(b.samples), len(i.samples)),
+        ("sample count", len(b.samples or []), len(i.samples or [])),
     ]:
         if b_value != i_value:
             report.issues.append(Issue("intervention", f"{what} differs: baseline {b_value}, intervention {i_value}", "whole log", False))
 
 
 def _load_arm(arm: str, log: EvalLog, score: str, report: Report) -> list[Transcript]:
-    if not any(score in (s.scores or {}) for s in log.samples):
-        names = sorted({name for s in log.samples for name in (s.scores or {})})
+    samples = log.samples or []
+    if not any(score in (s.scores or {}) for s in samples):
+        names = sorted({name for s in samples for name in (s.scores or {})})
         raise ValueError(f"No sample in {log.location} has a score named {score!r}. Scores in the log: {names}")
     if log.status != "success":
         report.issues.append(Issue(arm, f"eval did not finish (status: {log.status})", "whole log", False))
 
-    copies = Counter((s.id, s.epoch) for s in log.samples)
+    copies = Counter((s.id, s.epoch) for s in samples)
     transcripts = []
-    for sample in log.samples:
+    for sample in samples:
         name = f"{sample.id} (epoch {sample.epoch})"
 
-        def issue(case: str, dropped: bool) -> None:
+        def issue(case: str, dropped: bool, name: str = name) -> None:
             report.issues.append(Issue(arm, case, name, dropped))
 
         if copies[(sample.id, sample.epoch)] > 1:
@@ -77,7 +81,7 @@ def _load_arm(arm: str, log: EvalLog, score: str, report: Report) -> list[Transc
             issue("no final output", False)
 
         report.kept[arm] += 1
-        transcripts.append(Transcript(str(sample.id), sample.epoch, arm, str(sample.scores[score].value), steps))
+        transcripts.append(Transcript(str(sample.id), sample.epoch, arm, str((sample.scores or {})[score].value), steps))
     return transcripts
 
 

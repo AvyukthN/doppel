@@ -14,5 +14,18 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "pyright>=1.1.414",
     "pytest>=9.2.0",
+    "ruff>=0.17.8",
 ]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # long lines are allowed; no auto-formatter yet
+
+[tool.pyright]
+typeCheckingMode = "standard"
+include = ["src", "tests"]

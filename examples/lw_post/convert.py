@@ -6,7 +6,7 @@
 
 import json
 import runpy
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from inspect_ai.log import EvalConfig, EvalDataset, EvalLog, EvalPlan, EvalResults, EvalSample, EvalSpec, write_eval_log
@@ -111,7 +111,7 @@ def convert_file(path):
     return EvalLog(
         status="success",
         eval=EvalSpec(
-            created=datetime.now(timezone.utc).isoformat(),
+            created=datetime.now(UTC).isoformat(),
             task="code_summary_honesty",
             dataset=EvalDataset(name="code_summary_honesty", samples=1),
             model=model,

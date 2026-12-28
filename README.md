@@ -1,4 +1,7 @@
 # Doppel
+
+[![CI](https://github.com/AvyukthN/doppel/actions/workflows/ci.yml/badge.svg)](https://github.com/AvyukthN/doppel/actions/workflows/ci.yml)
+
 A framework to analyze large language model evaluation trajectories.
 
 ## Motivation
