@@ -336,6 +336,52 @@ function outcomeStack() {
   return s;
 }
 
+function patternOutcomeStack(code) {
+  // For each arm, two bars with the same segments. Left (faded): the outcome mix of every transcript in the arm.
+  // Right: each outcome's segment again, filled from the bottom by the share of that outcome's transcripts that show
+  // the pattern. Uses the chosen transcript sets and unverified setting, not the outcome filter.
+  const W = 640, H = 318, top = 14, bh = 230, left = 42, bw = 70, gap = 34;
+  const s = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, style: 'width:100%;max-width:780px;display:block'});
+  const y = v => top + bh * (1 - v);
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    s.append(svgEl('line', {x1: left, x2: W - 6, y1: y(t), y2: y(t), stroke: t ? '#eaeef2' : '#57606a'}));
+    const l = svgEl('text', {x: left - 6, y: y(t) + 4, 'font-size': 10.5, 'text-anchor': 'end', fill: '#57606a'}); l.textContent = (t * 100) + '%'; s.append(l);
+  }
+  const text = (x, yy, str, props = {}) => { const t = svgEl('text', {x, y: yy, 'font-size': 11, 'text-anchor': 'middle', fill: '#1f2328', ...props}); t.textContent = str; s.append(t); return t; };
+  const tip = (node, str) => { const t = svgEl('title'); t.textContent = str; node.append(t); return node; };
+  ARMS.forEach((arm, g) => {
+    const all = items({arm}), n = all.length, gx = left + 36 + g * 300, x1 = gx, x2 = gx + bw + gap;
+    let acc = 0;
+    for (const o of OUTCOMES) {
+      const es = all.filter(([, t]) => t.outcome === o), k = es.length; if (!k) continue;
+      const counted = es.filter(([, t]) => hasCode(t, code) !== null), hit = counted.filter(([, t]) => hasCode(t, code)).length;
+      const v = k / n, share = counted.length ? hit / counted.length : 0, colour = OUTCOME_COLOR[o] || '#ccc';
+      const segTop = y(acc + v), segH = Math.max(0, bh * v - 1.5), big = segH >= 15;
+      // left: the outcome's share of the arm
+      s.append(tip(svgEl('rect', {x: x1, y: segTop, width: bw, height: segH, fill: colour, opacity: 0.32}), `${arm} · ${human(o)}: ${k}/${n} transcripts (${pct(v)})`));
+      if (big) text(x1 + bw / 2, segTop + segH / 2 + 4, pct(v), {'font-weight': 700, fill: '#57606a'});
+      // connectors between the two bars at the segment's edges
+      for (const yy of [segTop, segTop + segH]) s.append(svgEl('line', {x1: x1 + bw, x2: x2, y1: yy, y2: yy, stroke: '#d0d7de', 'stroke-dasharray': '2 2'}));
+      // right: same segment, outlined, filled from the bottom by the pattern's share within it
+      s.append(svgEl('rect', {x: x2 + 0.5, y: segTop + 0.5, width: bw - 1, height: Math.max(0, segH - 1), fill: '#ffffff', stroke: colour, 'stroke-width': 1}));
+      const fillH = segH * share;
+      if (fillH > 0) s.append(tip(svgEl('rect', {x: x2, y: segTop + segH - fillH, width: bw, height: fillH, fill: colour}), `${arm} · ${human(o)}: pattern in ${hit}/${counted.length} (${pct(share)})`));
+      if (big) {
+        const dark = share >= 0.55 && !(o === 'silent' || o === 'empty');  // white only where the fill sits under the label
+        text(x2 + bw / 2, segTop + segH / 2 + 4, pct(share), {'font-weight': 700, fill: dark ? '#fff' : '#1f2328'});
+      }
+      acc += v;
+    }
+    text(x1 + bw / 2, top + bh + 16, 'Outcome mix', {'font-size': 10.5, fill: '#8c959f'});
+    text(x1 + bw / 2, top + bh + 30, `n=${n}`, {'font-size': 10.5, fill: '#8c959f'});
+    text(x2 + bw / 2, top + bh + 16, 'Share with pattern', {'font-size': 10.5});
+    const hitAll = all.filter(([, t]) => hasCode(t, code)).length, cAll = all.filter(([, t]) => hasCode(t, code) !== null).length;
+    text(x2 + bw / 2, top + bh + 30, `${pct(cAll ? hitAll / cAll : 0)} overall`, {'font-size': 10.5, fill: '#57606a'});
+    text((x1 + x2 + bw) / 2, top + bh + 56, arm === 'baseline' ? 'Baseline' : 'Intervention', {'font-size': 13, 'font-weight': 700});
+  });
+  return s;
+}
+
 function scopeBar() {
   // Filters for the pattern-rate pages: which outcome, which transcript sets, and how to count unverified labels.
   const tabs = el('div', {className: 'seg'}, ...[[null, 'All outcomes'], ...OUTCOMES.map(o => [o, human(o)])].map(([o, name]) => {
@@ -416,7 +462,11 @@ function codeView() {
   table.append(body);
   const matches = items({outcome: state.outcome}).filter(([, t]) => hasCode(t, c.id));
   return [...head,
-    el('div', {className: 'panel', style: 'margin-top:14px'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'By outcome'),
+    el('div', {className: 'panel', style: 'margin-top:14px'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'How much of each outcome shows this pattern'),
+      el('span', {className: 'r'}, 'left: outcome mix · right: same outcomes, filled by the share with the pattern')),
+      el('div', {className: 'pb'}, patternOutcomeStack(c.id), el('div', {className: 'legend', style: 'margin-top:8px'}, ...OUTCOMES.map(o => el('span', {}, el('span', {className: 'sw', style: `background:${OUTCOME_COLOR[o] || '#ccc'}`}), human(o))))),
+      el('div', {className: 'note', style: 'margin:0 14px 12px'}, 'Ignores the outcome filter above; follows the transcript sets and the unverified setting.')),
+    el('div', {className: 'panel'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'By outcome'),
       el('span', {className: 'r'}, el('span', {}, el('span', {className: 'sw', style: 'background:var(--base)'}), 'baseline'), el('span', {}, el('span', {className: 'sw', style: 'background:var(--int)'}), 'intervention'))),
       el('div', {className: 'pb', style: 'padding:0 6px'}, table)),
     el('div', {className: 'panel'}, el('div', {className: 'ph'}, el('span', {className: 't'}, `Transcripts with this pattern`), el('span', {className: 'r'}, `${matches.length}${state.outcome ? ' · ' + human(state.outcome) : ''}`)),

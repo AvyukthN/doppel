@@ -1,6 +1,7 @@
 """Draws docs/how_it_works.svg and its dark twin. Run: python docs/how_it_works.py docs"""
 import sys
 from pathlib import Path
+
 SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif'
 MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 THEMES = {
@@ -59,8 +60,10 @@ def build(c):
     text(170, 146, "baseline.eval · intervention.eval", 11.5, 500, c["s"], MONO, "middle")
     card(40, 240, 260, "1", "Load", "checked, counted, diffed")
     card(40, 380, 260, "2", "Split", "stratified by arm × outcome")
-    line("M170 160 V236"); chip(170, 200, "two EvalLogs", anchor="middle")
-    line("M170 300 V376"); chip(170, 340, "all transcripts", anchor="middle")
+    line("M170 160 V236")
+    chip(170, 200, "two EvalLogs", anchor="middle")
+    line("M170 300 V376")
+    chip(170, 340, "all transcripts", anchor="middle")
 
     # right column (x 600..910, centre 755)
     card(600, 84, 310, "3", "Discover", "patterns of reasoning, quoted")
@@ -69,10 +72,12 @@ def build(c):
     text(755, 344, "codebook.yaml · frozen by sha256", 11.5, 600, c["t"], MONO, "middle")
     card(600, 404, 310, "5", "Annotate", "one judge call per transcript")
     card(600, 534, 310, "6", "Compare", "rates, Wilson CIs, Fisher tests")
-    line("M755 144 V210"); chip(755, 177, "patterns + verified quotes", anchor="middle")
+    line("M755 144 V210")
+    chip(755, 177, "patterns + verified quotes", anchor="middle")
     line("M755 274 V308")
     line("M755 364 V400")
-    line("M755 464 V530"); chip(755, 497, "labels per transcript × code", anchor="middle")
+    line("M755 464 V530")
+    chip(755, 497, "labels per transcript × code", anchor="middle")
 
     # legend
     ly = 520
