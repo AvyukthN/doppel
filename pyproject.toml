@@ -8,6 +8,7 @@ dependencies = [
     "anthropic>=2.25.0",
     "inspect-ai>=0.3.298",
     "jsonschema>=4.26.0",
+    "pyarrow>=27.0.0",
     "pyyaml>=6.0.5",
 ]
 

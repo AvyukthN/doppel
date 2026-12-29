@@ -1,3 +1,4 @@
+from doppel.annotate import Annotation, annotate
 from doppel.batch import batch, sample
 from doppel.call_log import CallLog, Status
 from doppel.client import AnthropicClient, Client, ErrorKind, Request, Result, call_key
@@ -17,4 +18,5 @@ __all__ = [
     "CallLog", "Status", "run", "run_async", "Summary",
     "discover", "Discovery", "Pattern", "Evidence",
     "merge", "Codebook", "Code",
+    "annotate", "Annotation",
 ]

@@ -1,13 +1,14 @@
 """AnthropicClient against a fake HTTP server (the real SDK, no network, no cost), plus the call key and FakeClient."""
 
 import asyncio
+import hashlib
 import json
 
 import anthropic
 import httpx2
 import pytest
 
-from doppel.client import AnthropicClient, ErrorKind, Request, call_key
+from doppel.client import PRICES, AnthropicClient, ErrorKind, Request, Result, call_key, cost
 from doppel.fake_client import FakeClient
 
 SCHEMA = {
@@ -180,6 +181,7 @@ def test_key_is_stable():
         {"schema": {"type": "object"}},
         {"item_id": "batch-2"},
         {"replicate": 2},
+        {"shared": "a codebook"},
     ],
 )
 def test_key_changes_with_every_part(change):
@@ -207,3 +209,32 @@ def test_fake_client_counts_replicates_separately():
     first = asyncio.run(client.call(REQUEST))
     replicate = asyncio.run(client.call(Request(**{**REQUEST.__dict__, "replicate": 2})))
     assert first.error is ErrorKind.REFUSED and replicate.error is ErrorKind.REFUSED
+
+
+def test_key_without_shared_is_unchanged():
+    # Requests without a shared prefix keep the keys they had before prompt caching, so old logs still match.
+    settings = {"model": "m", "max_tokens": 10, "effort": "medium"}
+    parts = {"settings": settings, "system": REQUEST.system, "prompt": REQUEST.prompt, "schema": SCHEMA,
+             "item_id": "batch-1", "replicate": 1}
+    assert call_key(settings, REQUEST) == hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+def test_shared_prefix_is_sent_marked_for_caching():
+    body = message()
+    body["usage"] = {"input_tokens": 40, "output_tokens": 30, "cache_read_input_tokens": 900,
+                     "cache_creation_input_tokens": 0}
+    client, seen = fake_server(lambda request: httpx2.Response(200, json=body))
+    shared = Request(item_id="t-1", prompt="<transcript>…</transcript>", schema=SCHEMA, system="s", shared="<codebook>…")
+    result = asyncio.run(client.call(shared))
+    assert json.loads(seen[0].content)["messages"] == [{"role": "user", "content": [
+        {"type": "text", "text": "<codebook>…", "cache_control": {"type": "ephemeral"}},
+        {"type": "text", "text": "<transcript>…</transcript>"}]}]
+    assert (result.input_tokens, result.cache_read_tokens, result.cache_write_tokens) == (40, 900, 0)
+    # Sonnet 5.6: $2 input, $10 output, $0.10 cache read per million tokens
+    assert cost(result, PRICES["claude-sonnet-5-6"]) == pytest.approx((40 * 2 + 30 * 10 + 900 * 0.10) / 1e6)
+
+
+def test_cost_of_cache_writes_and_reads():
+    r = Result("k", "i", 1, input_tokens=100, output_tokens=10, cache_read_tokens=1000, cache_write_tokens=2000)
+    assert cost(r, (2.0, 10.0, 2.5, 0.1)) == pytest.approx((100 * 2 + 10 * 10 + 2000 * 2.5 + 1000 * 0.1) / 1e6)
+    assert cost(r, (2.0, 10.0)) == pytest.approx((100 * 2 + 10 * 10 + 2000 * 2.5 + 1000 * 0.2) / 1e6)  # default 1.25x, 0.1x

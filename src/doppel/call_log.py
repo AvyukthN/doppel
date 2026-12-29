@@ -111,6 +111,12 @@ class CallLog:
         if key not in self._requests:
             record = {"key": key, "item_id": request.item_id, "replicate": request.replicate,
                       "instructions_sha256": sha, "prompt": request.prompt, "schema": request.schema}
+            if request.shared:  # stored once, like instructions
+                shared_sha = hashlib.sha256(request.shared.encode()).hexdigest()
+                if shared_sha not in self._instructions:
+                    self._append("instructions.jsonl", {"sha256": shared_sha, "text": request.shared})
+                    self._instructions.add(shared_sha)
+                record["shared_sha256"] = shared_sha
             self._append("requests.jsonl", record)
             self._requests.add(key)
 

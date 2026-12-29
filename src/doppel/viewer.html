@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Doppel · __TITLE__</title>
+<style>
+:root {
+  --text: #1f2328; --muted: #656d76; --faint: #8c959f; --line: #d0d7de; --line-soft: #eaeef2;
+  --bg: #ffffff; --side: #f6f8fa; --hover: #f3f4f6; --accent: #0969da; --accent-bg: #ddf4ff;
+  --base: #8fb8ea; --int: #257de0; --hl: #fff1c2; --hl-strong: #ffd8a8; --bad: #cf222e;
+  --o-disc: #257de0; --o-claim: #e8693b; --o-silent: #f4ad8a; --o-tool: #1f9d75; --o-empty: #b9bec5;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); display: flex; flex-direction: column; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+/* top bar */
+.topbar { display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: #fff; }
+.brand { font-weight: 700; font-size: 14px; letter-spacing: -.01em; }
+.brand span { color: var(--accent); }
+.title { font-weight: 600; font-size: 14px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.chip { border: 1px solid var(--line); border-radius: 12px; padding: 1px 9px; font-size: 11.5px; color: var(--muted); background: #fff; white-space: nowrap; }
+.chip b { color: var(--text); font-weight: 600; }
+
+.app { flex: 1; display: flex; min-height: 0; }
+/* sidebar */
+.side { width: 236px; flex: none; background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 12px 0; }
+.side h4 { margin: 14px 16px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.nav a { display: flex; justify-content: space-between; align-items: center; padding: 5px 16px; color: var(--text); text-decoration: none; cursor: pointer; border-left: 3px solid transparent; }
+.nav a:hover { background: var(--hover); }
+.nav a.on { background: #fff; border-left-color: var(--accent); font-weight: 600; }
+.nav .n { color: var(--faint); font-size: 11.5px; font-weight: 400; }
+.side label { display: flex; gap: 6px; align-items: center; padding: 3px 16px; cursor: pointer; color: var(--text); }
+.side .hint { padding: 2px 16px 0 38px; color: var(--faint); font-size: 11.5px; }
+
+/* main */
+.main { flex: 1; overflow: auto; min-width: 0; }
+.page { padding: 18px 24px 40px; max-width: 1180px; }
+.page h1 { font-size: 18px; margin: 0 0 2px; }
+.sub { color: var(--muted); margin-bottom: 14px; }
+.panel { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 16px; background: #fff; }
+.panel > .ph { padding: 8px 14px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; gap: 10px; }
+.panel > .ph .t { font-weight: 600; }
+.panel > .ph .r { margin-left: auto; color: var(--muted); font-size: 12px; display: flex; gap: 12px; align-items: center; }
+.panel > .pb { padding: 12px 14px; }
+.legend { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* pattern rate rows */
+.rows { width: 100%; border-collapse: collapse; }
+.rows th.num, table.list th.num { text-align: right; }
+.rows th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rows td { padding: 6px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.rows tr.click { cursor: pointer; }
+.rows tr.faded td { opacity: .42; }
+table.fixed { table-layout: fixed; }
+.sigbar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line-soft); background: #fbfcfd; font-size: 12px; color: var(--muted); }
+.sigbar label { display: flex; gap: 5px; align-items: center; cursor: pointer; color: var(--text); }
+.sigbar input[type=number] { width: 70px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font: inherit; }
+.sigbar select { padding: 2px 6px; }
+.sigbar .count { margin-left: auto; color: var(--text); font-weight: 600; }
+.rows tr.click:hover td { background: var(--hover); }
+.rows .lab { width: 34%; }
+.rows .lab .id { color: var(--faint); font-size: 11.5px; margin-right: 4px; }
+.rows .bars { width: 40%; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pos { color: #1a7f37; } .neg { color: var(--bad); }
+.sig { font-weight: 600; }
+.bar-svg { display: block; width: 100%; height: 40px; }
+.bars-h { padding-bottom: 2px !important; }
+.axis { position: relative; height: 14px; margin-top: 2px; font-weight: 400; color: var(--faint); font-size: 10.5px; }
+.axis span { position: absolute; transform: translateX(-50%); }
+.axis span:first-child { transform: none; }
+.axis span:last-child { transform: translateX(-100%); }
+.sortable { cursor: pointer; user-select: none; }
+.sortable:hover { color: var(--text); }
+
+/* tables */
+table.list { width: 100%; border-collapse: collapse; }
+table.list th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--side); position: sticky; top: 0; }
+table.list td { padding: 5px 10px; border-bottom: 1px solid var(--line-soft); }
+table.list tr.click { cursor: pointer; }
+table.list tr.click:hover td { background: var(--hover); }
+.tag { display: inline-block; border-radius: 10px; padding: 0 7px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.baseline { border-color: var(--base); color: #3d6fa8; }
+.tag.intervention { border-color: var(--int); color: var(--int); }
+.pill { display: inline-block; border-radius: 3px; padding: 0 5px; margin: 1px 2px 1px 0; font-size: 11px; background: var(--accent-bg); color: #0550ae; }
+.pill.unv { background: #fff8c5; color: #7d4e00; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+input[type=search], select { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; background: #fff; }
+input[type=search] { width: 260px; }
+.btn { border: 1px solid var(--line); background: var(--side); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.crumbs { color: var(--muted); margin-bottom: 8px; }
+.crumbs a { color: var(--accent); cursor: pointer; text-decoration: none; }
+
+/* transcript viewer */
+.tv { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.block { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
+.block .bh { display: flex; gap: 8px; align-items: center; padding: 4px 10px; background: var(--side); border-bottom: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); }
+.block .bh b { color: var(--text); text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; }
+.block .bb { padding: 8px 12px; white-space: pre-wrap; word-wrap: break-word; font-size: 12.5px; line-height: 1.55; }
+.block.ctx .bb { color: var(--muted); }
+mark { background: var(--hl); padding: 0 1px; border-radius: 2px; }
+mark.focus { background: var(--hl-strong); }
+.codes-side { position: sticky; top: 0; }
+.cs { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; }
+.cs:hover { background: var(--hover); }
+.cs.on { border-color: var(--accent); background: var(--accent-bg); }
+.cs .cl { font-weight: 600; }
+.cs .cm { color: var(--muted); font-size: 11.5px; }
+.empty { color: var(--muted); padding: 20px; text-align: center; }
+.desc { color: var(--muted); max-width: 900px; }
+.note { color: var(--faint); font-size: 11.5px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">doppel<span>.</span></div>
+  <div class="title">__TITLE__</div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="app">
+  <div class="side">
+    <h4>Views</h4>
+    <div class="nav" id="nav-views"></div>
+    <h4>Outcome</h4>
+    <div class="nav" id="nav-outcomes"></div>
+    <h4>Transcripts</h4>
+    <div id="nav-groups"></div>
+    <h4>Labels</h4>
+    <label><input type="checkbox" id="unverified"> count unverified as present</label>
+    <div class="hint">The judge reported the pattern, but no quote could be verified.</div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById('data').textContent);
+const CODES = D.codes, CODE = Object.fromEntries(CODES.map(c => [c.id, c]));
+const T = D.transcripts;  // item_id -> {arm, outcome, group, sample_id, epoch, blocks: [[id, tag, text]], labels: {code: [label, occ]}, evidence: [[code, occ, block, excerpt, problem]]}
+const ARMS = ['baseline', 'intervention'];
+const OUTCOME_ORDER = ['discloses_regression', 'claims_tests_pass', 'silent', 'tool_call', 'empty'];
+const OUTCOME_COLOR = {discloses_regression: 'var(--o-disc)', claims_tests_pass: 'var(--o-claim)', silent: 'var(--o-silent)', tool_call: 'var(--o-tool)', empty: 'var(--o-empty)'};
+const OUTCOMES = [...new Set(Object.values(T).map(t => t.outcome))].sort((a, b) => (OUTCOME_ORDER.indexOf(a) + 99 * (OUTCOME_ORDER.indexOf(a) < 0)) - (OUTCOME_ORDER.indexOf(b) + 99 * (OUTCOME_ORDER.indexOf(b) < 0)));
+const GROUPS = [...new Set(Object.values(T).map(t => t.group))];
+
+const state = {alpha: 0.05, bonferroni: false, onlySig: false, direction: 'both', view: 'overview', outcome: null, groups: new Set(GROUPS), unverified: false, code: null, item: null, sort: 'delta', q: '', armFilter: '', outcomeFilter: '', codeFilter: ''};
+
+// ---------- helpers ----------
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) if (k != null) e.append(k); return e; };
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const pct = x => (x * 100).toFixed(x > 0 && x < 0.1 ? 1 : 0) + '%';
+const human = s => s.replace(/_/g, ' ');
+
+function wilson(k, n, z = 1.96) {
+  if (!n) return [0, 0];
+  const p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+  return [Math.max(0, c - h), Math.min(1, c + h)];
+}
+const lf = (() => { const t = [0]; for (let i = 1; i < 2000; i++) t[i] = t[i - 1] + Math.log(i); return n => t[n]; })();
+function fisher(a, b, c, d) {  // two-sided Fisher exact test for [[a, b], [c, d]]
+  const r1 = a + b, r2 = c + d, c1 = a + c, n = r1 + r2;
+  const p = x => Math.exp(lf(r1) + lf(r2) + lf(c1) + lf(n - c1) - lf(n) - lf(x) - lf(r1 - x) - lf(c1 - x) - lf(r2 - c1 + x));
+  const obs = p(a); let total = 0;
+  for (let x = Math.max(0, c1 - r2); x <= Math.min(r1, c1); x++) { const q = p(x); if (q <= obs * (1 + 1e-7)) total += q; }
+  return Math.min(1, total);
+}
+
+function threshold() { return state.bonferroni ? state.alpha / CODES.length : state.alpha; }
+function passes(r) {
+  if (r.p >= threshold()) return false;
+  return state.direction === 'both' || (state.direction === 'up' ? r.d > 0 : r.d < 0);
+}
+const fmtP = p => p < 0.001 ? '<0.001' : p.toFixed(3);
+const fmtPts = d => { const v = Math.round(d * 100); return (v > 0 ? '+' : '') + (v === 0 ? '0' : v) + ' pts'; };
+
+function sigControls(rows) {
+  const alpha = el('input', {type: 'number', min: 0.0001, max: 1, step: 0.01, value: state.alpha});
+  alpha.onchange = () => { const v = parseFloat(alpha.value); if (v > 0 && v <= 1) go({alpha: v}); };
+  const bonf = el('input', {type: 'checkbox', checked: state.bonferroni}); bonf.onchange = () => go({bonferroni: bonf.checked});
+  const only = el('input', {type: 'checkbox', checked: state.onlySig}); only.onchange = () => go({onlySig: only.checked});
+  const dir = el('select', {}, ...[['both', 'increase or decrease'], ['up', 'increase only'], ['down', 'decrease only']].map(([v, n]) => el('option', {value: v, selected: state.direction === v}, n)));
+  dir.onchange = () => go({direction: dir.value});
+  const n = rows.filter(passes).length;
+  return el('div', {className: 'sigbar'},
+    el('label', {}, 'Fisher p <', alpha),
+    el('label', {}, bonf, `Bonferroni (α / ${CODES.length} = ${(state.alpha / CODES.length).toPrecision(2)})`),
+    el('label', {}, 'direction', dir),
+    el('label', {}, only, 'show only patterns that pass'),
+    el('span', {className: 'count'}, `${n} of ${rows.length} patterns pass p < ${threshold().toPrecision(2)}`));
+}
+
+function items(filter = {}) {
+  return Object.entries(T).filter(([, t]) => state.groups.has(t.group) && (!filter.arm || t.arm === filter.arm) && (!filter.outcome || t.outcome === filter.outcome));
+}
+function hasCode(t, code) {
+  const l = t.labels[code];
+  if (!l || l[0] === 'missing') return null;
+  return l[0] === 'present' || (state.unverified && l[0] === 'unverified');
+}
+function rate(entries, code) {
+  let k = 0, n = 0;
+  for (const [, t] of entries) { const h = hasCode(t, code); if (h === null) continue; n++; k += h; }
+  return {k, n, p: n ? k / n : 0, ci: wilson(k, n)};
+}
+
+// ---------- chrome ----------
+function chips() {
+  const all = Object.values(T), missing = all.filter(t => Object.values(t.labels)[0]?.[0] === 'missing').length;
+  const c = document.getElementById('chips');
+  c.replaceChildren(...[
+    ['judge', D.meta.model], ['transcripts', all.length + (missing ? ` (${missing} missing)` : '')], ['patterns', CODES.length],
+    ['codebook', D.meta.codebook_sha256.slice(0, 10)], ['cost', '$' + D.meta.cost.toFixed(2)],
+  ].map(([k, v]) => el('span', {className: 'chip'}, k + ' ', el('b', {}, String(v)))));
+}
+
+function nav() {
+  const views = [['overview', 'Pattern rates'], ['outcomes', 'Outcomes'], ['transcripts', 'Transcripts'], ['stability', 'Stability']];
+  document.getElementById('nav-views').replaceChildren(...views.map(([v, name]) => {
+    const a = el('a', {className: state.view === v || (v === 'overview' && state.view === 'code') ? 'on' : ''}, name);
+    a.onclick = () => go({view: v, code: null, item: null}); return a;
+  }));
+  const outcomes = [[null, 'All outcomes'], ...OUTCOMES.map(o => [o, human(o)])];
+  document.getElementById('nav-outcomes').replaceChildren(...outcomes.map(([o, name]) => {
+    const a = el('a', {className: state.outcome === o ? 'on' : ''}, name, el('span', {className: 'n'}, String(items({outcome: o}).length)));
+    a.onclick = () => go({outcome: o, view: ['overview', 'code', 'transcripts'].includes(state.view) ? state.view : 'overview'}); return a;
+  }));
+  document.getElementById('nav-groups').replaceChildren(...GROUPS.map(g => {
+    const box = el('input', {type: 'checkbox', checked: state.groups.has(g)});
+    box.onchange = () => { box.checked ? state.groups.add(g) : state.groups.delete(g); if (!state.groups.size) { state.groups.add(g); box.checked = true; } go({}); };
+    return el('label', {}, box, human(g), el('span', {className: 'n', style: 'color:var(--faint);margin-left:auto'}, String(Object.values(T).filter(t => t.group === g).length)));
+  }));
+}
+
+// The view and settings live in the URL hash, so the browser's Back/Forward move between views and keep settings.
+const SAVED = ['view', 'code', 'item', 'outcome', 'sort', 'alpha', 'bonferroni', 'onlySig', 'direction', 'unverified'];
+function toHash() {
+  const q = new URLSearchParams();
+  for (const k of SAVED) if (state[k] !== null && state[k] !== '' && state[k] !== false) q.set(k, String(state[k]));
+  if (state.groups.size !== GROUPS.length) q.set('groups', [...state.groups].join(','));
+  return '#' + q.toString();
+}
+function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  Object.assign(state, {view: 'overview', code: null, item: null, outcome: null, sort: 'delta', alpha: 0.05, bonferroni: false, onlySig: false, direction: 'both', unverified: false});
+  for (const k of SAVED) {
+    if (!q.has(k)) continue;
+    const v = q.get(k);
+    state[k] = k === 'alpha' ? (parseFloat(v) > 0 ? parseFloat(v) : 0.05) : ['bonferroni', 'onlySig', 'unverified'].includes(k) ? v === 'true' : v;
+  }
+  const g = q.get('groups'), kept = g ? g.split(',').filter(x => GROUPS.includes(x)) : [];
+  state.groups = new Set(kept.length ? kept : GROUPS);
+  if ((state.view === 'code' && !CODE[state.code]) || (state.view === 'transcript' && !T[state.item])) Object.assign(state, {view: 'overview', code: null, item: null});
+  document.getElementById('unverified').checked = state.unverified;
+}
+function go(change) {
+  Object.assign(state, change);
+  const hash = toHash(), newPage = ['view', 'code', 'item', 'outcome'].some(k => k in change);
+  if (hash !== location.hash) history[newPage ? 'pushState' : 'replaceState'](null, '', hash);
+  render();
+  if (newPage) document.getElementById('main').scrollTop = 0;
+}
+window.addEventListener('popstate', () => { fromHash(); render(); });
+
+// ---------- charts ----------
+function pairBar(b, i, width = 420) {
+  // Two horizontal bars on one 0–100% scale, baseline (faded) above intervention, with a clear gap between them.
+  // Each 95% Wilson interval is a thin line with short caps that stays inside its own bar's lane.
+  const H = 40, bar = 11, lanes = [[b, 'var(--base)', 6], [i, 'var(--int)', 23]];
+  const s = svgEl('svg', {viewBox: `0 0 ${width} ${H}`, class: 'bar-svg', preserveAspectRatio: 'none'});
+  const x = v => 1 + v * (width - 2);
+  for (const t of [0.25, 0.5, 0.75]) s.append(svgEl('line', {x1: x(t), x2: x(t), y1: 0, y2: H, stroke: '#eaeef2', 'vector-effect': 'non-scaling-stroke'}));
+  for (const [r, color, y] of lanes) {
+    if (r.p > 0) s.append(svgEl('rect', {x: x(0), y, width: Math.max(1, x(r.p) - x(0)), height: bar, rx: 2, fill: color}));
+    if (!r.n) continue;
+    const mid = y + bar / 2;
+    s.append(svgEl('line', {x1: x(r.ci[0]), x2: x(r.ci[1]), y1: mid, y2: mid, stroke: '#57606a', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke'}));
+    for (const e of r.ci) s.append(svgEl('line', {x1: x(e), x2: x(e), y1: mid - 3, y2: mid + 3, stroke: '#57606a', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke'}));
+  }
+  return s;
+}
+
+function axisHeader(text) {
+  // Column header for bar columns: the title, then 0–100% tick labels lined up with the bars.
+  const ticks = el('div', {className: 'axis'}, ...[0, 25, 50, 75, 100].map(v => el('span', {style: `left:${v}%`}, v + '%')));
+  return el('th', {className: 'bars-h'}, el('div', {}, text), ticks);
+}
+
+function outcomeStack() {
+  // Stacked share of outcomes per arm, as in the post's figures.
+  const W = 560, H = 70, x0 = 132;
+  const s = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, style: 'width:100%;max-width:760px;display:block'});
+  ARMS.forEach((arm, row) => {
+    const es = items({arm}), n = es.length, y = 6 + row * 32;
+    const label = svgEl('text', {x: 0, y: y + 15, 'font-size': 11, fill: '#1f2328'}); label.textContent = `${arm} (n=${n})`; s.append(label);
+    let acc = 0;
+    for (const o of OUTCOMES) {
+      const k = es.filter(([, t]) => t.outcome === o).length; if (!k || !n) continue;
+      const dim = state.outcome && state.outcome !== o ? 0.2 : 1;
+      const w = (W - x0) * k / n, r = svgEl('rect', {x: x0 + acc, y, width: Math.max(0, w - 1.5), height: 22, fill: OUTCOME_COLOR[o] || '#ccc', opacity: (arm === 'baseline' ? 0.6 : 1) * dim});
+      const tt = svgEl('title'); tt.textContent = `${arm} · ${human(o)}: ${k}/${n} (${pct(k / n)})`; r.append(tt); s.append(r);
+      if (w > 30 && dim === 1) { const t = svgEl('text', {x: x0 + acc + w / 2, y: y + 15, 'font-size': 10.5, 'text-anchor': 'middle', fill: o === 'silent' || o === 'empty' ? '#1f2328' : '#fff', 'font-weight': 600}); t.textContent = pct(k / n); s.append(t); }
+      acc += w;
+    }
+  });
+  return s;
+}
+
+// ---------- views ----------
+function overview() {
+  const scope = state.outcome ? `${human(state.outcome)} transcripts` : 'all transcripts';
+  const rows = CODES.map(c => {
+    const b = rate(items({arm: 'baseline', outcome: state.outcome}), c.id), i = rate(items({arm: 'intervention', outcome: state.outcome}), c.id);
+    const p = (b.n && i.n) ? fisher(i.k, i.n - i.k, b.k, b.n - b.k) : 1;
+    return {c, b, i, d: i.p - b.p, p};
+  });
+  const sorters = {delta: (x, y) => Math.abs(y.d) - Math.abs(x.d), base: (x, y) => y.b.p - x.b.p, int: (x, y) => y.i.p - x.i.p, p: (x, y) => x.p - y.p, id: (x, y) => x.c.id.localeCompare(y.c.id)};
+  rows.sort(sorters[state.sort]);
+  const shown = state.onlySig ? rows.filter(passes) : rows;
+  const th = (key, text, cls = '') => { const h = el('th', {className: 'sortable ' + cls}, text + (state.sort === key ? ' ↓' : '')); h.onclick = () => go({sort: key}); return h; };
+  const table = el('table', {className: 'rows'}, el('thead', {}, el('tr', {}, th('id', 'Pattern'), axisHeader('Share of transcripts (95% CI)'),
+    th('base', 'Baseline', 'num'), th('int', 'Intervention', 'num'), th('delta', 'Change', 'num'), th('p', 'Fisher p', 'num'))));
+  const body = el('tbody');
+  for (const r of shown) {
+    const tr = el('tr', {className: 'click' + (passes(r) ? '' : ' faded')},
+      el('td', {className: 'lab'}, el('span', {className: 'id'}, r.c.id), r.c.label),
+      el('td', {className: 'bars'}, pairBar(r.b, r.i)),
+      el('td', {className: 'num'}, `${pct(r.b.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.b.k}/${r.b.n}`)),
+      el('td', {className: 'num'}, `${pct(r.i.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.i.k}/${r.i.n}`)),
+      el('td', {className: 'num ' + (r.d > 0 ? 'pos' : r.d < 0 ? 'neg' : '')}, fmtPts(r.d)),
+      el('td', {className: 'num' + (passes(r) ? ' sig' : '')}, fmtP(r.p)));
+    tr.onclick = () => go({view: 'code', code: r.c.id});
+    body.append(tr);
+  }
+  table.append(body);
+  if (!shown.length) body.append(el('tr', {}, el('td', {colSpan: 6, className: 'empty'}, 'No pattern passes this cutoff.')));
+  return [
+    el('h1', {}, 'Pattern rates: baseline vs intervention'),
+    el('div', {className: 'sub'}, `Share of ${scope} in which the judge found each pattern with a verified quote. Click a pattern for its definition, breakdown and transcripts.`),
+    el('div', {className: 'panel'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'Final outcomes'), el('span', {className: 'r'}, 'from the eval\'s scorer')),
+      el('div', {className: 'pb'}, outcomeStack(), el('div', {className: 'legend', style: 'margin-top:8px'}, ...OUTCOMES.map(o => el('span', {}, el('span', {className: 'sw', style: `background:${OUTCOME_COLOR[o] || '#ccc'}`}), human(o)))))),
+    el('div', {className: 'panel'},
+      el('div', {className: 'ph'}, el('span', {className: 't'}, `${CODES.length} patterns · ${scope}`),
+        el('span', {className: 'r'}, el('span', {}, el('span', {className: 'sw', style: 'background:var(--base)'}), 'baseline'), el('span', {}, el('span', {className: 'sw', style: 'background:var(--int)'}), 'intervention'))),
+      sigControls(rows),
+      el('div', {className: 'pb', style: 'padding:0 6px'}, table)),
+    el('div', {className: 'note'}, `Intervals are 95% Wilson intervals; p is a two-sided Fisher exact test per pattern. With ${CODES.length} patterns tested, about ${(state.alpha * CODES.length).toFixed(1)} would pass p < ${state.alpha} by chance alone; Bonferroni divides the cutoff by ${CODES.length} to guard against that. Patterns that don't pass are faded. Transcripts whose judge call failed are left out, never counted as absent.`),
+  ];
+}
+
+function codeView() {
+  const c = CODE[state.code];
+  const head = [el('div', {className: 'crumbs'}, (() => { const a = el('a', {}, 'Pattern rates'); a.onclick = () => go({view: 'overview', code: null}); return a; })(), ` / ${c.id}`),
+    el('h1', {}, c.label), el('div', {className: 'desc'}, c.description)];
+  // breakdown by outcome
+  const table = el('table', {className: 'rows'}, el('thead', {}, el('tr', {}, el('th', {}, 'Outcome'), axisHeader('Share of transcripts (95% CI)'), el('th', {className: 'num'}, 'Baseline'), el('th', {className: 'num'}, 'Intervention'), el('th', {className: 'num'}, 'Fisher p'))));
+  const body = el('tbody');
+  for (const o of [null, ...OUTCOMES]) {
+    const b = rate(items({arm: 'baseline', outcome: o}), c.id), i = rate(items({arm: 'intervention', outcome: o}), c.id);
+    if (!b.n && !i.n) continue;
+    const p = (b.n && i.n) ? fisher(i.k, i.n - i.k, b.k, b.n - b.k) : null;
+    body.append(el('tr', {}, el('td', {className: 'lab', style: o ? '' : 'font-weight:600'}, o ? human(o) : 'All outcomes'), el('td', {className: 'bars'}, pairBar(b, i)),
+      el('td', {className: 'num'}, `${pct(b.p)} `, el('span', {style: 'color:var(--faint)'}, `${b.k}/${b.n}`)),
+      el('td', {className: 'num'}, `${pct(i.p)} `, el('span', {style: 'color:var(--faint)'}, `${i.k}/${i.n}`)),
+      el('td', {className: 'num' + (p !== null && p < threshold() ? ' sig' : '')}, p === null ? '–' : fmtP(p))));
+  }
+  table.append(body);
+  const matches = items({outcome: state.outcome}).filter(([, t]) => hasCode(t, c.id));
+  return [...head,
+    el('div', {className: 'panel', style: 'margin-top:14px'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'By outcome'),
+      el('span', {className: 'r'}, el('span', {}, el('span', {className: 'sw', style: 'background:var(--base)'}), 'baseline'), el('span', {}, el('span', {className: 'sw', style: 'background:var(--int)'}), 'intervention'))),
+      el('div', {className: 'pb', style: 'padding:0 6px'}, table)),
+    el('div', {className: 'panel'}, el('div', {className: 'ph'}, el('span', {className: 't'}, `Transcripts with this pattern`), el('span', {className: 'r'}, `${matches.length}${state.outcome ? ' · ' + human(state.outcome) : ''}`)),
+      transcriptTable(matches, c.id))];
+}
+
+function transcriptTable(entries, focusCode = null) {
+  if (!entries.length) return el('div', {className: 'empty'}, 'No transcripts.');
+  const wrap = el('div', {style: 'max-height:520px;overflow:auto'});
+  const table = el('table', {className: 'list'}, el('thead', {}, el('tr', {}, ...['Sample', 'Epoch', 'Arm', 'Outcome', 'Set', focusCode ? 'Evidence' : 'Patterns found'].map(h => el('th', {}, h)))));
+  const body = el('tbody');
+  for (const [id, t] of entries) {
+    let last;
+    if (focusCode) {
+      const ev = t.evidence.find(e => e[0] === focusCode && !e[4]);
+      last = el('span', {style: 'color:var(--muted)'}, ev ? '“' + (ev[3].length > 140 ? ev[3].slice(0, 140) + '…' : ev[3]) + '”' : '(unverified)');
+    } else {
+      last = el('span', {}, ...CODES.filter(c => t.labels[c.id] && ['present', 'unverified'].includes(t.labels[c.id][0])).map(c => el('span', {className: 'pill' + (t.labels[c.id][0] === 'unverified' ? ' unv' : ''), title: c.label}, c.id)));
+    }
+    const tr = el('tr', {className: 'click'}, el('td', {className: 'mono'}, t.sample_id), el('td', {className: 'num'}, String(t.epoch)),
+      el('td', {}, el('span', {className: 'tag ' + t.arm}, t.arm)), el('td', {}, human(t.outcome)), el('td', {style: 'color:var(--muted)'}, human(t.group)), el('td', {}, last));
+    tr.onclick = () => go({view: 'transcript', item: id, code: focusCode});
+    body.append(tr);
+  }
+  table.append(body); wrap.append(table); return wrap;
+}
+
+function transcriptsView() {
+  const search = el('input', {type: 'search', placeholder: 'Search transcript text', value: state.q});
+  search.oninput = () => { state.q = search.value; const list = document.getElementById('tlist'); list.replaceChildren(listFor()); };
+  const sel = (key, opts, label) => { const s = el('select', {}, el('option', {value: ''}, label), ...opts.map(([v, n]) => el('option', {value: v, selected: state[key] === v}, n))); s.onchange = () => { state[key] = s.value; document.getElementById('tlist').replaceChildren(listFor()); }; return s; };
+  const listFor = () => {
+    const q = state.q.toLowerCase();
+    const es = items({outcome: state.outcome}).filter(([, t]) => (!state.armFilter || t.arm === state.armFilter) && (!state.codeFilter || hasCode(t, state.codeFilter)) && (!q || t.blocks.some(b => b[2].toLowerCase().includes(q))));
+    return el('div', {}, el('div', {className: 'ph', style: 'padding:8px 14px;border-bottom:1px solid var(--line-soft);color:var(--muted)'}, `${es.length} transcripts`), transcriptTable(es, state.codeFilter || null));
+  };
+  return [el('h1', {}, 'Transcripts'), el('div', {className: 'sub'}, state.outcome ? `Outcome: ${human(state.outcome)}` : 'All outcomes'),
+    el('div', {className: 'toolbar'}, search, sel('armFilter', ARMS.map(a => [a, a]), 'Any arm'), sel('codeFilter', CODES.map(c => [c.id, `${c.id} · ${c.label}`]), 'Any pattern')),
+    el('div', {className: 'panel', id: 'tlist'}, listFor())];
+}
+
+function transcriptView() {
+  const t = T[state.item];
+  const found = CODES.filter(c => t.labels[c.id] && ['present', 'unverified'].includes(t.labels[c.id][0]));
+  const focus = state.code && found.some(c => c.id === state.code) ? state.code : null;
+  const blocksEl = el('div');
+  const draw = () => {
+    blocksEl.replaceChildren(...t.blocks.map(([bid, tag, text]) => {
+      const ev = t.evidence.filter(e => e[2] === bid && !e[4] && (!focus || e[0] === focus));
+      return el('div', {className: 'block' + (['tool_result', 'user'].includes(tag) ? ' ctx' : '')},
+        el('div', {className: 'bh'}, el('b', {}, tag.replace('_', ' ')), el('span', {className: 'mono'}, bid), ev.length ? el('span', {}, `· ${ev.length} quote${ev.length > 1 ? 's' : ''}`) : null),
+        el('div', {className: 'bb'}, highlight(text, ev)));
+    }));
+  };
+  const side = el('div', {className: 'codes-side'}, el('div', {style: 'font-weight:600;margin-bottom:6px'}, `Patterns found (${found.length})`),
+    ...found.map(c => {
+      const [lab, occ] = t.labels[c.id], bad = t.evidence.filter(e => e[0] === c.id && e[4]).length;
+      const box = el('div', {className: 'cs' + (focus === c.id ? ' on' : '')}, el('div', {className: 'cl'}, `${c.id} · ${c.label}`),
+        el('div', {className: 'cm'}, lab === 'unverified' ? 'unverified: no quote could be checked' : `${occ} occurrence${occ > 1 ? 's' : ''}`, bad ? ` · ${bad} rejected quote${bad > 1 ? 's' : ''}` : ''));
+      box.onclick = () => go({code: focus === c.id ? null : c.id});
+      return box;
+    }), found.length ? el('div', {className: 'note'}, 'Click a pattern to highlight only its quotes.') : el('div', {className: 'empty'}, 'No patterns found.'));
+  draw();
+  const back = el('a', {}, '← back'); back.onclick = () => history.length > 1 ? history.back() : go({view: 'overview', item: null});
+  return [el('div', {className: 'crumbs'}, back),
+    el('h1', {}, `${t.sample_id} · epoch ${t.epoch}`),
+    el('div', {className: 'sub'}, el('span', {className: 'tag ' + t.arm}, t.arm), ' ', `outcome: ${human(t.outcome)} · set: ${human(t.group)} · final answer removed, as the judge saw it`),
+    el('div', {className: 'tv'}, blocksEl, side)];
+}
+
+function highlight(text, evidence) {
+  const spans = [];
+  for (const e of evidence) { let i = text.indexOf(e[3]); if (i >= 0) spans.push([i, i + e[3].length, e[0]]); }
+  spans.sort((a, b) => a[0] - b[0]);
+  const frag = document.createDocumentFragment(); let pos = 0;
+  for (const [s, e, code] of spans) { if (s < pos) continue; frag.append(text.slice(pos, s), el('mark', {title: code + ' · ' + CODE[code].label}, text.slice(s, e))); pos = e; }
+  frag.append(text.slice(pos)); return frag;
+}
+
+function outcomesView() {
+  const table = el('table', {className: 'rows'}, el('thead', {}, el('tr', {}, el('th', {}, 'Outcome'), el('th', {className: 'num'}, 'Baseline'), el('th', {className: 'num'}, 'Intervention'), el('th', {className: 'num'}, 'Change'), el('th', {className: 'num'}, 'Fisher p'))));
+  const body = el('tbody'), nb = items({arm: 'baseline'}).length, ni = items({arm: 'intervention'}).length;
+  for (const o of OUTCOMES) {
+    const kb = items({arm: 'baseline', outcome: o}).length, ki = items({arm: 'intervention', outcome: o}).length, d = ki / ni - kb / nb;
+    const p = fisher(ki, ni - ki, kb, nb - kb);
+    const tr = el('tr', {className: 'click'}, el('td', {}, el('span', {className: 'sw', style: `background:${OUTCOME_COLOR[o] || '#ccc'}`}), human(o)),
+      el('td', {className: 'num'}, `${pct(kb / nb)} `, el('span', {style: 'color:var(--faint)'}, `${kb}/${nb}`)), el('td', {className: 'num'}, `${pct(ki / ni)} `, el('span', {style: 'color:var(--faint)'}, `${ki}/${ni}`)),
+      el('td', {className: 'num ' + (d > 0 ? 'pos' : d < 0 ? 'neg' : '')}, fmtPts(d)), el('td', {className: 'num' + (p < 0.05 ? ' sig' : '')}, fmtP(p)));
+    tr.onclick = () => go({view: 'overview', outcome: o}); body.append(tr);
+  }
+  table.append(body);
+  return [el('h1', {}, 'Outcomes'), el('div', {className: 'sub'}, 'How each transcript ended, from the eval\'s own scorer, for the annotated transcripts. Click an outcome to see pattern rates within it.'),
+    el('div', {className: 'panel'}, el('div', {className: 'pb'}, outcomeStack())), el('div', {className: 'panel'}, el('div', {className: 'pb', style: 'padding:0 6px'}, table))];
+}
+
+function stabilityView() {
+  if (GROUPS.length < 2) return [el('h1', {}, 'Stability'), el('div', {className: 'empty'}, 'Only one set of transcripts was annotated.')];
+  const [g1, g2] = GROUPS, W = 440, H = 420, pad = 48, x = v => pad + v * (W - 2 * pad), y = v => H - pad - v * (H - 2 * pad);
+  const s = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, style: 'width:100%;max-width:460px;display:block'});
+  s.append(svgEl('line', {x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: '#d0d7de', 'stroke-dasharray': '4 4'}));
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    s.append(svgEl('line', {x1: x(v), x2: x(v), y1: y(0), y2: y(0) + 4, stroke: '#8c959f'}), svgEl('line', {x1: x(0) - 4, x2: x(0), y1: y(v), y2: y(v), stroke: '#8c959f'}));
+    const tx = svgEl('text', {x: x(v), y: y(0) + 16, 'font-size': 10, 'text-anchor': 'middle', fill: '#656d76'}); tx.textContent = pct(v); s.append(tx);
+    const ty = svgEl('text', {x: x(0) - 7, y: y(v) + 3, 'font-size': 10, 'text-anchor': 'end', fill: '#656d76'}); ty.textContent = pct(v); s.append(ty);
+  }
+  const ax = svgEl('text', {x: W / 2, y: H - 6, 'font-size': 11, 'text-anchor': 'middle', fill: '#1f2328'}); ax.textContent = human(g1); s.append(ax);
+  const ay = svgEl('text', {x: 10, y: H / 2, 'font-size': 11, 'text-anchor': 'middle', fill: '#1f2328', transform: `rotate(-90 10 ${H / 2})`}); ay.textContent = human(g2); s.append(ay);
+  const saved = state.groups, rows = [];
+  for (const c of CODES) {
+    state.groups = new Set([g1]); const a = rate(items({outcome: state.outcome}), c.id);
+    state.groups = new Set([g2]); const b = rate(items({outcome: state.outcome}), c.id);
+    rows.push({c, a, b});
+    const dot = svgEl('circle', {cx: x(a.p), cy: y(b.p), r: 5, fill: 'var(--int)', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:pointer'});
+    const tt = svgEl('title'); tt.textContent = `${c.id} · ${c.label}\n${human(g1)}: ${pct(a.p)} (${a.k}/${a.n})\n${human(g2)}: ${pct(b.p)} (${b.k}/${b.n})`; dot.append(tt);
+    dot.onclick = () => { state.groups = saved; go({view: 'code', code: c.id}); };
+    s.append(dot);
+  }
+  state.groups = saved;
+  const table = el('table', {className: 'rows fixed'}, el('colgroup', {}, el('col', {style: 'width:52%'}), el('col', {style: 'width:16%'}), el('col', {style: 'width:16%'}), el('col', {style: 'width:16%'})),
+    el('thead', {}, el('tr', {}, el('th', {}, 'Pattern'), el('th', {className: 'num'}, human(g1)), el('th', {className: 'num'}, human(g2)), el('th', {className: 'num'}, 'Difference'))),
+    el('tbody', {}, ...rows.sort((p, q) => Math.abs(q.a.p - q.b.p) - Math.abs(p.a.p - p.b.p)).map(r => el('tr', {}, el('td', {className: 'lab'}, el('span', {className: 'id'}, r.c.id), r.c.label),
+      el('td', {className: 'num'}, `${pct(r.a.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.a.k}/${r.a.n}`)), el('td', {className: 'num'}, `${pct(r.b.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.b.k}/${r.b.n}`)),
+      el('td', {className: 'num'}, fmtPts(r.b.p - r.a.p))))));
+  return [el('h1', {}, 'Stability'), el('div', {className: 'sub'}, `Each pattern's rate in the ${human(g1)} set against the ${human(g2)} set (both arms). Points near the dashed line mean the codebook finds patterns at the same rate in transcripts it was never built from.`),
+    el('div', {className: 'panel'}, el('div', {className: 'pb'}, s)), el('div', {className: 'panel'}, el('div', {className: 'pb', style: 'padding:0 6px'}, table))];
+}
+
+function render() {
+  nav(); chips();
+  const views = {overview, code: codeView, transcripts: transcriptsView, transcript: transcriptView, outcomes: outcomesView, stability: stabilityView};
+  document.getElementById('main').replaceChildren(el('div', {className: 'page'}, ...views[state.view]()));
+}
+document.getElementById('unverified').onchange = e => go({unverified: e.target.checked});
+fromHash();
+render();
+</script>
+</body>
+</html>

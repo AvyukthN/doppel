@@ -24,13 +24,17 @@ class FakeClient:
     calls: list[Request] = field(default_factory=list)  # every request, in the order made
     in_flight: int = 0
     max_in_flight: int = 0  # the most calls that were running at the same moment
+    cached: set[str] = field(default_factory=set)  # shared prefixes already written to the fake cache
 
     async def count_tokens(self, request: Request) -> int:
-        return (len(request.system) + len(request.prompt)) // 4
+        return (len(request.system) + len(request.shared) + len(request.prompt)) // 4
 
     async def call(self, request: Request) -> Result:
         tries = sum(r.item_id == request.item_id and r.replicate == request.replicate for r in self.calls)
         self.calls.append(request)
+        # Like the API: a cached prefix is readable only once the call that wrote it has a response, so calls that
+        # start before then write it too.
+        readable = request.shared in self.cached
         self.in_flight += 1
         self.max_in_flight = max(self.max_in_flight, self.in_flight)
         try:
@@ -42,6 +46,14 @@ class FakeClient:
 
         result = Result(call_key(self.settings, request), request.item_id, request.replicate, model="fake")
         result.input_tokens = await self.count_tokens(request)
+        if request.shared:
+            cached = len(request.shared) // 4
+            result.input_tokens -= cached
+            if readable:
+                result.cache_read_tokens = cached
+            else:
+                result.cache_write_tokens = cached
+                self.cached.add(request.shared)
         if isinstance(step, ErrorKind):
             result.error, result.detail = step, f"fake {step}"
             return result

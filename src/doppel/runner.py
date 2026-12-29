@@ -29,8 +29,10 @@ class Summary:
     statuses: Counter[str] = field(default_factory=Counter)  # latest status of each planned call
     errors: Counter[str] = field(default_factory=Counter)  # error kind of every failed attempt in this run
     not_started: int = 0  # planned calls never sent because the run stopped
-    input_tokens: int = 0
+    input_tokens: int = 0  # not counting cache reads and writes
     output_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
     cost: float = 0.0
     estimate: tuple[float, float] = (0.0, 0.0)  # (lowest, highest) before the run
     spend_cap: float = 0.0
@@ -44,7 +46,8 @@ class Summary:
             f"  sent {self.attempts} attempts in {self.seconds:.1f}s; latest status: "
             + ", ".join(f"{s} {self.statuses[s]}" for s in Status),
             f"  failed attempts by kind: {dict(self.errors) or 'none'}",
-            f"  tokens: {self.input_tokens} in, {self.output_tokens} out; cost ${self.cost:.4f} "
+            f"  tokens: {self.input_tokens} in, {self.output_tokens} out, {self.cache_read_tokens} read from cache, "
+            f"{self.cache_write_tokens} written to cache; cost ${self.cost:.4f} "
             f"(estimated ${self.estimate[0]:.4f} to ${self.estimate[1]:.4f}, cap ${self.spend_cap:.2f})",
         ]
         if self.stopped:
@@ -53,8 +56,9 @@ class Summary:
 
 
 async def estimate_cost(client: Client, requests: list[Request], concurrency: int) -> tuple[float, float]:
-    """(lowest, highest) cost. Input tokens are counted exactly. Output length (thinking included) can't be known
-    in advance, so the lowest assumes no output and the highest assumes every call uses all of max_tokens."""
+    """(lowest, highest) cost. Input tokens are counted exactly and priced as if nothing is cached, so with a
+    shared prefix the real input cost is lower. Output length (thinking included) can't be known in advance, so the
+    lowest assumes no output and the highest assumes every call uses all of max_tokens."""
     limit = asyncio.Semaphore(concurrency)
 
     async def count(request: Request) -> int:
@@ -139,6 +143,8 @@ async def run_async(
             summary.cost += result_cost
             summary.input_tokens += result.input_tokens
             summary.output_tokens += result.output_tokens
+            summary.cache_read_tokens += result.cache_read_tokens
+            summary.cache_write_tokens += result.cache_write_tokens
             kind = result.error
             capped_so_far = calls.states[key].tries_used if key in calls.states else 0
             if kind is None:
@@ -168,7 +174,15 @@ async def run_async(
                      "which points to a broken prompt or schema")
             return
 
-    await asyncio.gather(*(work(k, r) for k, r in to_run))
+    # A cache entry can only be read once the call that writes it has a response, so the first request with each
+    # shared prefix runs alone; the rest then read the prefix from the cache instead of all writing it at once.
+    first: dict[str, tuple[str, Request]] = {}
+    for key, request in to_run:
+        if request.shared:
+            first.setdefault(request.shared, (key, request))
+    await asyncio.gather(*(work(k, r) for k, r in first.values()))
+    warmed = {k for k, _ in first.values()}
+    await asyncio.gather(*(work(k, r) for k, r in to_run if k not in warmed))
 
     summary.seconds = time.monotonic() - start
     for key in keys:

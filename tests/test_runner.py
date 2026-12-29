@@ -255,3 +255,16 @@ def test_custom_check_failure_is_invalid_output(tmp_path):
     assert summary.errors == {"invalid_output": 1} and summary.statuses == {"ok": 1}
     first = json.loads((tmp_path / "calls.jsonl").read_text().splitlines()[0])
     assert first["error"] == "invalid_output" and first["detail"] == "wrong answer" and first["output"] is None
+
+
+def test_first_call_with_a_shared_prefix_runs_alone(tmp_path):
+    reqs = [Request(item_id=f"t-{i}", prompt=f"transcript {i}", schema=SCHEMA, shared="c" * 4000) for i in range(10)]
+    client = FakeClient(default={"n": 1}, delay=0.01)
+    _, summary = run(client, reqs, tmp_path, spend_cap=100.0, concurrency=8)
+    # One call writes the prefix to the cache; all others read it, instead of 8 parallel writes.
+    assert summary.cache_write_tokens == 1000 and summary.cache_read_tokens == 9 * 1000
+    assert client.calls[0].item_id == "t-0" and client.max_in_flight == 8
+    lines = (tmp_path / "instructions.jsonl").read_text().splitlines()
+    assert sum(json.loads(line)["text"] == "c" * 4000 for line in lines) == 1  # the prefix is stored once
+    record = json.loads((tmp_path / "requests.jsonl").read_text().splitlines()[0])
+    assert record["prompt"] == "transcript 0" and len(record["shared_sha256"]) == 64
