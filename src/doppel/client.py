@@ -7,6 +7,7 @@ so the runner can log it and decide what to do (see "Judge call errors" in docs/
 import hashlib
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any, Literal, Protocol
@@ -52,6 +53,9 @@ class Request:
     schema: dict[str, Any]  # JSON schema the answer must match
     system: str = ""
     replicate: int = 1  # judge the same item more than once by raising this
+    # Extra check on a schema-valid answer: returns why it is invalid, or "". A failure counts as invalid output.
+    # Not part of the call key, so answers already ok in the log are not checked again.
+    check: Callable[[dict[str, Any]], str] | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass

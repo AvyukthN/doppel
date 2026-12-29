@@ -96,6 +96,17 @@ In the "fitting" group for each arm x outcome category we intentionally sample a
 
 - we add --rerun-final as a flag option on run commands that reruns any failed calls that have exhausted all their retries in the call log
 
+### Merging
+- we simplify the merging process to 2 LLM calls (for now)
+- call 1 takes as input all the identified patterns from discovery stage and proposes merges for patterns (a list of patterns simmilar enough to merge) with a reason from the judge and evidence as a list of excerpt ID's
+- we programatically check later that 
+    - every excerpt ID comes from the input patterns
+    - each merge has >= 2 patterns
+    - a pattern appears in at most 1 merge request
+    - evidence cites excerpt ID's actually belonging to patterns in the merge request
+    - patterns not assigned to a merge preserve their original pattern label from the discovery stage
+- if any of the above checks fail, we retry up to 2 times
+- a second call takes as input the excerpts of each merge request and proposes a pattern label & description used in the final codebook
 
 ## Misc.
 - transcripts with no CoT are thrown out

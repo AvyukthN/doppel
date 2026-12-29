@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from doppel.call_log import CallLog, Status, result_from_record
-from doppel.client import Client, Request, Result, call_key, cost
+from doppel.client import Client, ErrorKind, Request, Result, call_key, cost
 
 log = logging.getLogger(__name__)
 
@@ -129,6 +129,10 @@ async def run_async(
                     return
                 started.add(key)
                 result = await client.call(request)
+            if result.output is not None and request.check is not None:
+                problem = request.check(result.output)
+                if problem:
+                    result.output, result.error, result.detail = None, ErrorKind.INVALID_OUTPUT, problem
 
             result_cost = cost(result, client.prices)
             summary.attempts += 1

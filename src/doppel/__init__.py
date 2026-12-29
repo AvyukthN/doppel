@@ -5,6 +5,7 @@ from doppel.discover import Discovery, Evidence, Pattern, discover
 from doppel.fake_client import FakeClient
 from doppel.judge_input import judge_text, preview, run_text, task_context, visible_blocks
 from doppel.load import load
+from doppel.merge import Code, Codebook, merge
 from doppel.runner import Summary, run, run_async
 from doppel.split import split
 from doppel.types import Batch, Context, Issue, Report, Step, Transcript
@@ -15,4 +16,5 @@ __all__ = [
     "Client", "AnthropicClient", "FakeClient", "Request", "Result", "ErrorKind", "call_key",
     "CallLog", "Status", "run", "run_async", "Summary",
     "discover", "Discovery", "Pattern", "Evidence",
+    "merge", "Codebook", "Code",
 ]

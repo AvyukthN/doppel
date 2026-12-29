@@ -243,3 +243,15 @@ def test_log_records_everything_needed_to_audit_a_call(tmp_path):
                  "detail", "text", "raw", "input_tokens", "output_tokens", "stop_reason", "model", "request_id", "latency"]:
         assert name in record
     assert statuses(tmp_path) == {record["key"]: Status.OK}
+
+
+def test_custom_check_failure_is_invalid_output(tmp_path):
+    def check(output):
+        return "" if output == {"n": 1} else "wrong answer"
+
+    req = Request(item_id="item-0", prompt="p", schema=SCHEMA, check=check)
+    client = FakeClient(script={"item-0": [{"n": 2}, {"n": 1}]})
+    results, summary = run(client, [req], tmp_path, spend_cap=100.0)
+    assert summary.errors == {"invalid_output": 1} and summary.statuses == {"ok": 1}
+    first = json.loads((tmp_path / "calls.jsonl").read_text().splitlines()[0])
+    assert first["error"] == "invalid_output" and first["detail"] == "wrong answer" and first["output"] is None
