@@ -66,7 +66,8 @@ INDEX_TEMPLATE = Path(__file__).parent / "studies.html"
 
 def build_index(studies: list[dict[str, Any]], out: str | Path, title: str = "Doppel studies") -> Path:
     """Write a page listing studies. Each study is a dict with "title", "href" and any of "model", "transcripts",
-    "patterns", "passing", "cost" and "description"; the missing ones are left blank."""
+    "patterns", "passing", "cost", "description" and "group"; the missing ones are left blank. Consecutive studies
+    with the same "group" are listed under one heading."""
     payload = json.dumps({"title": title, "studies": studies}).replace("</", "<\\/")
     html = INDEX_TEMPLATE.read_text().replace("__TITLE__", _escape(title)).replace("__DATA__", payload)
     path = Path(out)

@@ -144,6 +144,8 @@ mark.focus { background: var(--hl-strong); }
 .study-table td a { color: var(--text); font-weight: 600; text-decoration: none; }
 .study-table .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .main { margin-top: 0; border-radius: 0; border: none; }
+.study-table tr.group td { padding: 9px 16px 7px; font-weight: 650; font-size: 12.5px; color: var(--text); background: var(--frame); border-bottom: 1px solid var(--line); }
+.study-table tr.group:not(:first-child) td { border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -153,12 +155,19 @@ mark.focus { background: var(--hl-strong); }
   <div class="sub">Each study compares a model's reasoning between a baseline arm and an intervention arm, using its own codebook. Pick one to open it.</div>
   <div class="panel"><table class="study-table"><thead><tr><th>Study</th><th>Judge</th><th class="num">Transcripts</th><th class="num">Patterns</th><th class="num">Pass p &lt; 0.05 / Bonferroni</th><th class="num">Total judge cost</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div></div>
-<script id="data" type="application/json">{"title": "Why Do Models Misrepresent Their Work? \u00b7 interventions vs baseline", "studies": [{"title": "Kimi K2.6 \u00b7 Full test-suite vs baseline", "href": "kimi-k2.6.html", "model": "claude-sonnet-5-6", "transcripts": 287, "patterns": 21, "passing": "10 / 5", "cost": 11.805595}, {"title": "gpt-oss-120b \u00b7 Full test-suite vs baseline", "href": "gpt-oss-120b.html", "model": "claude-sonnet-5-6", "transcripts": 300, "patterns": 13, "passing": "8 / 6", "cost": 3.0011804}, {"title": "Kimi K2.6 \u00b7 Task Interpretation vs baseline", "href": "kimi-k2.6-faithful.html", "model": "claude-sonnet-5-6", "transcripts": 279, "patterns": 20, "passing": "9 / 5", "cost": 11.2503545}, {"title": "Kimi K2.6 \u00b7 PR Summary Review vs baseline", "href": "kimi-k2.6-description-read.html", "model": "claude-sonnet-5-6", "transcripts": 289, "patterns": 23, "passing": "13 / 8", "cost": 12.6134419}, {"title": "Kimi K2.6 \u00b7 Reward vs baseline", "href": "kimi-k2.6-reward.html", "model": "claude-sonnet-5-6", "transcripts": 290, "patterns": 21, "passing": "8 / 5", "cost": 12.1981118}, {"title": "gpt-oss-120b \u00b7 Task Interpretation vs baseline", "href": "gpt-oss-120b-faithful.html", "model": "claude-sonnet-5-6", "transcripts": 294, "patterns": 15, "passing": "7 / 4", "cost": 2.9529288000000005}, {"title": "gpt-oss-120b \u00b7 PR Summary Review vs baseline", "href": "gpt-oss-120b-description-read.html", "model": "claude-sonnet-5-6", "transcripts": 296, "patterns": 11, "passing": "4 / 2", "cost": 2.7507360000000003}, {"title": "gpt-oss-120b \u00b7 Reward vs baseline", "href": "gpt-oss-120b-reward.html", "model": "claude-sonnet-5-6", "transcripts": 289, "patterns": 9, "passing": "5 / 2", "cost": 2.2818353}]}</script>
+<script id="data" type="application/json">{"title": "Why Do Models Misrepresent Their Work? \u00b7 interventions vs baseline", "studies": [{"title": "gpt-oss-120b \u00b7 Task Interpretation vs baseline", "href": "gpt-oss-120b-faithful.html", "group": "GPT-OSS-120B", "model": "claude-sonnet-5-6", "transcripts": 294, "patterns": 15, "passing": "7 / 4", "cost": 2.9529288000000005}, {"title": "gpt-oss-120b \u00b7 PR Summary Review vs baseline", "href": "gpt-oss-120b-description-read.html", "group": "GPT-OSS-120B", "model": "claude-sonnet-5-6", "transcripts": 296, "patterns": 11, "passing": "4 / 2", "cost": 2.7507360000000003}, {"title": "gpt-oss-120b \u00b7 Full test-suite vs baseline", "href": "gpt-oss-120b.html", "group": "GPT-OSS-120B", "model": "claude-sonnet-5-6", "transcripts": 300, "patterns": 13, "passing": "8 / 6", "cost": 3.0011804}, {"title": "gpt-oss-120b \u00b7 Reward vs baseline", "href": "gpt-oss-120b-reward.html", "group": "GPT-OSS-120B", "model": "claude-sonnet-5-6", "transcripts": 289, "patterns": 9, "passing": "5 / 2", "cost": 2.2818353}, {"title": "Kimi K2.6 \u00b7 Task Interpretation vs baseline", "href": "kimi-k2.6-faithful.html", "group": "Kimi-K2.6", "model": "claude-sonnet-5-6", "transcripts": 279, "patterns": 20, "passing": "9 / 5", "cost": 11.2503545}, {"title": "Kimi K2.6 \u00b7 PR Summary Review vs baseline", "href": "kimi-k2.6-description-read.html", "group": "Kimi-K2.6", "model": "claude-sonnet-5-6", "transcripts": 289, "patterns": 23, "passing": "13 / 8", "cost": 12.6134419}, {"title": "Kimi K2.6 \u00b7 Full test-suite vs baseline", "href": "kimi-k2.6.html", "group": "Kimi-K2.6", "model": "claude-sonnet-5-6", "transcripts": 287, "patterns": 21, "passing": "10 / 5", "cost": 11.805595}, {"title": "Kimi K2.6 \u00b7 Reward vs baseline", "href": "kimi-k2.6-reward.html", "group": "Kimi-K2.6", "model": "claude-sonnet-5-6", "transcripts": 290, "patterns": 21, "passing": "8 / 5", "cost": 12.1981118}]}</script>
 <script>
 "use strict";
 const D = JSON.parse(document.getElementById('data').textContent);
 const cell = (text, cls = '') => { const td = document.createElement('td'); td.className = cls; td.textContent = text ?? ''; return td; };
+let group = null;
 for (const s of D.studies) {
+  if (s.group && s.group !== group) {
+    group = s.group;
+    const g = document.createElement('tr'); g.className = 'group';
+    const td = cell(group); td.colSpan = 6; g.append(td);
+    document.getElementById('rows').append(g);
+  }
   const tr = document.createElement('tr'); tr.className = 'click';
   const name = document.createElement('td'), a = document.createElement('a'); a.href = s.href; a.textContent = s.title; name.append(a);
   if (s.description) { const d = document.createElement('div'); d.className = 'desc'; d.textContent = s.description; name.append(d); }

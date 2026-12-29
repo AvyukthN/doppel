@@ -47,8 +47,12 @@ def passing(labels: list[dict], codes: int) -> str:
     return f"{sum(p < 0.05 for p in ps)} / {sum(p < 0.05 / codes for p in ps)}"
 
 
-done = [s for s in STUDIES if (runs(s) / "annotation" / "labels.parquet").exists()]
-pages = [{"title": STUDIES[s]["title"], "href": f"{s}.html"} for s in done]
+# Grouped by model, interventions in the order the post covers them.
+MODELS = {"gpt-oss-120b": "GPT-OSS-120B", "kimi-k2.6": "Kimi-K2.6"}
+ORDER = [f"{m}{a}" for m in MODELS for a in ("-faithful", "-description-read", "", "-reward")]
+done = [s for s in ORDER if s in STUDIES and (runs(s) / "annotation" / "labels.parquet").exists()]
+pages = [{"title": STUDIES[s]["title"], "href": f"{s}.html",
+          "group": next(v for k, v in MODELS.items() if s.startswith(k))} for s in done]
 SITE.mkdir(parents=True, exist_ok=True)
 rows = []
 for study, page in zip(done, pages, strict=True):

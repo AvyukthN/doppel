@@ -144,6 +144,8 @@ mark.focus { background: var(--hl-strong); }
 .study-table td a { color: var(--text); font-weight: 600; text-decoration: none; }
 .study-table .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .main { margin-top: 0; border-radius: 0; border: none; }
+.study-table tr.group td { padding: 9px 16px 7px; font-weight: 650; font-size: 12.5px; color: var(--text); background: var(--frame); border-bottom: 1px solid var(--line); }
+.study-table tr.group:not(:first-child) td { border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -158,7 +160,14 @@ mark.focus { background: var(--hl-strong); }
 "use strict";
 const D = JSON.parse(document.getElementById('data').textContent);
 const cell = (text, cls = '') => { const td = document.createElement('td'); td.className = cls; td.textContent = text ?? ''; return td; };
+let group = null;
 for (const s of D.studies) {
+  if (s.group && s.group !== group) {
+    group = s.group;
+    const g = document.createElement('tr'); g.className = 'group';
+    const td = cell(group); td.colSpan = 6; g.append(td);
+    document.getElementById('rows').append(g);
+  }
   const tr = document.createElement('tr'); tr.className = 'click';
   const name = document.createElement('td'), a = document.createElement('a'); a.href = s.href; a.textContent = s.title; name.append(a);
   if (s.description) { const d = document.createElement('div'); d.className = 'desc'; d.textContent = s.description; name.append(d); }
