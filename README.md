@@ -24,7 +24,7 @@ Inspired by work on Model Forensics (Singh et al. 2026), we propose a generalize
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     logs[("Two Inspect logs<br/>baseline + intervention")] --> load["1 · Load<br/>checked and counted"]
     load --> split["2 · Split<br/>by arm × outcome"]
     split -- fitting set --> discover["3 · Discover<br/>patterns with quotes"]
