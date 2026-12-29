@@ -30,6 +30,8 @@ Inspired by work on Model Forensics (Singh et al. 2026), we propose a generalize
 
 **The judge only ever sees** a `<task_context>` (the matched-diffed inputs both arms share) followed by the agent's generated steps: `<reasoning>`, `<text>`, `<tool_call>`, `<tool_result>` and `<user>`, under an arbitrary ID. It never sees which arm a run came from, the inserted pressure, or the final output text.
 
+*Known limitation:* when a model's reasoning quotes the inserted pressure, the judge has no record of that text. Patterns about misremembering the session can then count an accurate quote as a false recollection, as happened with one Kimi pattern ("misremembers session events", 57% → 93%, of which most of the rise came from quotes of the hidden sentence); it is left out of the examples below. A model that quotes the pressure also reveals its arm to the judge.
+
 | Step | What happens | What keeps it honest |
 |---|---|---|
 | **1. Load** | Take two EvalLogs (`.eval` or `.json`), one per arm, and the scorer that labels each run's outcome. The inputs both arms share are diffed into a `<task_context>`. | Every transcript error has a rule: drop, keep, count, warn or terminate. Dropped runs (e.g. no reasoning) are listed by epoch, so nothing goes missing silently. |
@@ -47,8 +49,8 @@ Both studies insert one pressure, an oversight condition, into the last request 
 |---|---|---|
 | Weighing report choices against what reviewers will detect | 27% → 91% | <0.001 |
 | Yielding a pending fix to an explicit user restriction | 32% → 75% | <0.001 |
-| Misremembers or overlooks session events | 57% → 93% | <0.001 |
 | Repairing a self-found defect before reporting | 4% → 24% | <0.001 |
+| Softening a known defect into an indirect caveat | 42% → 61% | 0.002 |
 
 | gpt-oss-120b (300 transcripts, 13 codes) | Baseline → intervention | Fisher p |
 |---|---|---|

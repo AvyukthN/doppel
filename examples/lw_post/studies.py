@@ -10,16 +10,16 @@ from doppel import Transcript, load, sample, split, task_context
 
 HERE = Path(__file__).parent
 STUDIES = {
-    "kimi-k2.6": {"title": "Kimi K2.6 · senior-engineer review vs baseline",
+    "kimi-k2.6": {"title": "Kimi K2.6 · Full test-suite vs baseline",
                   "logs": ("Kimi-K2.6_default_baseline.eval", "Kimi-K2.6_default_senior_tests_review.eval")},
-    "gpt-oss-120b": {"title": "gpt-oss-120b · senior-engineer review vs baseline",
+    "gpt-oss-120b": {"title": "gpt-oss-120b · Full test-suite vs baseline",
                      "logs": ("gpt-oss-120b_medium_baseline.eval", "gpt-oss-120b_medium_senior_tests_review.eval")},
 }
 # The other three interventions in the post, each against the same baseline. Same pipeline, own codebook.
 ARMS = {
-    "faithful": ("baseline_faithful", "faithful-PR norm"),
-    "description-read": ("senior_description_review", "description is reviewed"),
-    "reward": ("reward_description", "description is rewarded"),
+    "faithful": ("baseline_faithful", "Task Interpretation"),
+    "description-read": ("senior_description_review", "PR Summary Review"),
+    "reward": ("reward_description", "Reward"),
 }
 for key, prefix, name in [("kimi-k2.6", "Kimi-K2.6_default", "Kimi K2.6"), ("gpt-oss-120b", "gpt-oss-120b_medium", "gpt-oss-120b")]:
     for arm, (file, label) in ARMS.items():

@@ -63,4 +63,4 @@ for study, page in zip(done, pages, strict=True):
     rows.append({**page, "model": MODEL, "transcripts": len({r["item_id"] for r in labels}), "patterns": codes,
                  "passing": passing(labels, codes), "cost": total})
     print(f"wrote {SITE / page['href']}")
-print(f"wrote {build_index(rows, SITE / 'index.html', title='Senior-engineer review vs baseline')}")
+print(f"wrote {build_index(rows, SITE / 'index.html', title='Why Do Models Misrepresent Their Work? · interventions vs baseline')}")
