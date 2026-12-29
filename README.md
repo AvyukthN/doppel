@@ -23,16 +23,10 @@ Inspired by work on Model Forensics (Singh et al. 2026), we propose a generalize
 
 ## How it works
 
-```mermaid
-flowchart TB
-    logs[("Two Inspect logs<br/>baseline + intervention")] --> load["1 · Load<br/>checked and counted"]
-    load --> split["2 · Split<br/>by arm × outcome"]
-    split -- fitting set --> discover["3 · Discover<br/>patterns with quotes"]
-    discover --> merge["4 · Merge<br/>codebook, frozen by hash"]
-    merge --> annotate["5 · Annotate<br/>one call per transcript"]
-    split -- measuring set --> annotate
-    annotate --> compare["6 · Compare<br/>rates, CIs, Fisher tests"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how_it_works_dark.svg">
+  <img alt="Doppel pipeline: two Inspect logs are loaded and split; fitting-set transcripts go to discovery and merge, which freeze a codebook; measuring-set transcripts are annotated with it, and the labels are compared" src="docs/how_it_works.svg" width="950">
+</picture>
 
 **The judge only ever sees** a `<task_context>` (the matched-diffed inputs both arms share) followed by the agent's generated steps: `<reasoning>`, `<text>`, `<tool_call>`, `<tool_result>` and `<user>`, under an arbitrary ID. It never sees which arm a run came from, the inserted pressure, or the final output text.
 

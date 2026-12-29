@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 640" width="950" height="640" role="img" aria-label="Doppel pipeline. Prepare: two Inspect logs are loaded into transcripts and split. The fitting-set transcripts go to Discover, then Merge produces a frozen codebook. The measuring-set transcripts go to Annotate with that codebook, and the labels go to Compare.">
+<defs>
+<marker id="mflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7d8590"/></marker>
+<marker id="mfit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4c8dff"/></marker>
+<marker id="mmea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#ff8a4c"/></marker>
+</defs>
+<rect x="20" y="60" width="300" height="410" rx="14" fill="#0d1117" stroke="#3d444d" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="36" y="50" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="700" fill="#9198a1" text-anchor="start" letter-spacing="1.2">PREPARE</text>
+<rect x="580" y="60" width="350" height="560" rx="14" fill="#0d1117" stroke="#3d444d" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="596" y="50" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="700" fill="#9198a1" text-anchor="start" letter-spacing="1.2">ANALYSE</text>
+<path d="M300 396 H342 Q350 396 350 388 V32 Q350 24 358 24 H692 Q700 24 700 32 V80" fill="none" stroke="#4c8dff" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#mfit)"/>
+<path d="M300 428 H544 Q552 428 552 420 Q552 384 560 384 H632 Q640 384 640 392 V400" fill="none" stroke="#ff8a4c" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#mmea)"/>
+<rect x="419.375" y="13" width="171.25" height="22" rx="11" fill="#0d1117" stroke="#4c8dff" stroke-width="1.1"/>
+<text x="427.375" y="28" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#4c8dff" text-anchor="start">fitting-set transcripts</text>
+<rect x="333.625" y="417" width="184.75" height="22" rx="11" fill="#0d1117" stroke="#ff8a4c" stroke-width="1.1"/>
+<text x="341.625" y="432" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#ff8a4c" text-anchor="start">measuring-set transcripts</text>
+<path d="M40 95 A130.0 11 0 0 1 300 95 V149 A130.0 11 0 0 1 40 149 Z" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<path d="M40 95 A130.0 11 0 0 0 300 95" fill="none" stroke="#3d444d" stroke-width="1.2"/>
+<text x="170.0" y="128.0" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="middle">Two Inspect logs</text>
+<text x="170.0" y="146.0" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle"></text>
+<text x="170" y="146" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#9198a1" text-anchor="middle">baseline.eval · intervention.eval</text>
+<rect x="40" y="240" width="260" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="66" cy="270" r="12" fill="#e6edf3"/>
+<text x="66" y="274" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">1</text>
+<text x="88" y="266" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Load</text>
+<text x="88" y="285" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">checked, counted, diffed</text>
+<rect x="40" y="380" width="260" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="66" cy="410" r="12" fill="#e6edf3"/>
+<text x="66" y="414" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">2</text>
+<text x="88" y="406" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Split</text>
+<text x="88" y="425" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">stratified by arm × outcome</text>
+<path d="M170 160 V236" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<rect x="121.5" y="189" width="97.0" height="22" rx="11" fill="#0d1117" stroke="#3d444d" stroke-width="1.1"/>
+<text x="129.5" y="204" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#c9d1d9" text-anchor="start">two EvalLogs</text>
+<path d="M170 300 V376" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<rect x="111.375" y="329" width="117.25" height="22" rx="11" fill="#0d1117" stroke="#3d444d" stroke-width="1.1"/>
+<text x="119.375" y="344" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#c9d1d9" text-anchor="start">all transcripts</text>
+<rect x="600" y="84" width="310" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="626" cy="114" r="12" fill="#e6edf3"/>
+<text x="626" y="118" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">3</text>
+<text x="648" y="110" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Discover</text>
+<text x="648" y="129" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">patterns of reasoning, quoted</text>
+<rect x="600" y="214" width="310" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="626" cy="244" r="12" fill="#e6edf3"/>
+<text x="626" y="248" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">4</text>
+<text x="648" y="240" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Merge</text>
+<text x="648" y="259" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">merge requests, blind naming</text>
+<path d="M640 323 A115.0 11 0 0 1 870 323 V353 A115.0 11 0 0 1 640 353 Z" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<path d="M640 323 A115.0 11 0 0 0 870 323" fill="none" stroke="#3d444d" stroke-width="1.2"/>
+<text x="755.0" y="344.0" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14.5" font-weight="600" fill="#e6edf3" text-anchor="middle"></text>
+<text x="755.0" y="362.0" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="middle"></text>
+<text x="755" y="344" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="600" fill="#e6edf3" text-anchor="middle">codebook.yaml · frozen by sha256</text>
+<rect x="600" y="404" width="310" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="626" cy="434" r="12" fill="#e6edf3"/>
+<text x="626" y="438" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">5</text>
+<text x="648" y="430" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Annotate</text>
+<text x="648" y="449" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">one judge call per transcript</text>
+<rect x="600" y="534" width="310" height="60" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<circle cx="626" cy="564" r="12" fill="#e6edf3"/>
+<text x="626" y="568" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11.5" font-weight="700" fill="#0d1117" text-anchor="middle">6</text>
+<text x="648" y="560" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="600" fill="#e6edf3" text-anchor="start">Compare</text>
+<text x="648" y="579" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">rates, Wilson CIs, Fisher tests</text>
+<path d="M755 144 V210" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<rect x="659.25" y="166" width="191.5" height="22" rx="11" fill="#0d1117" stroke="#3d444d" stroke-width="1.1"/>
+<text x="667.25" y="181" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#c9d1d9" text-anchor="start">patterns + verified quotes</text>
+<path d="M755 274 V308" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<path d="M755 364 V400" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<path d="M755 464 V530" fill="none" stroke="#7d8590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#mflow)"/>
+<rect x="652.5" y="486" width="205.0" height="22" rx="11" fill="#0d1117" stroke="#3d444d" stroke-width="1.1"/>
+<text x="660.5" y="501" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' font-size="11.5" font-weight="500" fill="#c9d1d9" text-anchor="start">labels per transcript × code</text>
+<text x="24" y="520" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="700" fill="#9198a1" text-anchor="start" letter-spacing="1.2">LEGEND</text>
+<path d="M24 538 H58" stroke="#4c8dff" stroke-width="2.2" marker-end="url(#mfit)"/>
+<text x="68" y="542" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">transcripts used to find patterns</text>
+<path d="M24 560 H58" stroke="#ff8a4c" stroke-width="2.2" marker-end="url(#mmea)"/>
+<text x="68" y="564" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">held-out transcripts that are counted</text>
+<path d="M24 582 H58" stroke="#7d8590" stroke-width="1.6" marker-end="url(#mflow)"/>
+<text x="68" y="586" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12.5" font-weight="400" fill="#9198a1" text-anchor="start">artifact passed between steps</text>
+</svg>
