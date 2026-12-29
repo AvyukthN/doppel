@@ -158,3 +158,24 @@ def test_viewer_embeds_labels_evidence_and_text(codebook, tmp_path):
     assert one["blocks"][0] == ["B001", "reasoning", "The test expects a ts field. I removed it."]
     assert data["transcripts"]["intervention/searchsvc/2"]["labels"]["C01"] == ["missing", 0]
     assert data["meta"]["cost"] == 1.5 and [c["id"] for c in data["codes"]] == ["C01", "C02", "C03"]
+
+
+def test_study_switcher_and_index(codebook, tmp_path):
+    import json
+    import re
+
+    from doppel.viewer import build_index, build_viewer
+
+    t1 = run_of(1)
+    answer = {"annotations": []}
+    annotate(FakeClient(script={item_id(t1): [answer]}), {"measuring": [t1]}, codebook, CONTEXT, tmp_path / "ann", spend_cap=10.0)
+    studies = [{"title": "Study A", "href": "a.html"}, {"title": "Study B", "href": "b.html"}]
+    html = build_viewer(tmp_path / "ann", codebook, [t1], tmp_path / "b.html", studies=studies).read_text()
+    found = re.search(r'<script id="data" type="application/json">(.*?)</script>', html, re.S)
+    assert found is not None
+    meta = json.loads(found.group(1))["meta"]
+    assert [(s["href"], s["current"]) for s in meta["studies"]] == [("a.html", False), ("b.html", True)]
+    assert meta["index"] == "index.html"
+
+    index = build_index([{"title": "A </script> study", "href": "a.html", "cost": 1.0}], tmp_path / "index.html").read_text()
+    assert "A <\\/script> study" in index and "__DATA__" not in index

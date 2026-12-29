@@ -5,68 +5,86 @@
 <title>Doppel · __TITLE__</title>
 <style>
 :root {
-  --text: #1f2328; --muted: #656d76; --faint: #8c959f; --line: #d0d7de; --line-soft: #eaeef2;
-  --bg: #ffffff; --side: #f6f8fa; --hover: #f3f4f6; --accent: #0969da; --accent-bg: #ddf4ff;
-  --base: #8fb8ea; --int: #257de0; --hl: #fff1c2; --hl-strong: #ffd8a8; --bad: #cf222e;
+  --text: #18181b; --muted: #71717a; --faint: #a1a1aa; --line: #e4e4e7; --line-soft: #f0f0f2;
+  --bg: #ffffff; --frame: #f7f7f8; --side: #fafafa; --hover: #f4f4f5; --active: #ececef;
+  --accent: #2563eb; --accent-bg: #eff4ff; --ink: #18181b;
+  --base: #8fb8ea; --int: #257de0; --hl: #fff1c2; --hl-strong: #ffd8a8; --bad: #dc2626; --good: #16a34a;
   --o-disc: #257de0; --o-claim: #e8693b; --o-silent: #f4ad8a; --o-tool: #1f9d75; --o-empty: #b9bec5;
+  --radius: 8px; --shadow: 0 1px 2px rgba(24, 24, 27, .05);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); display: flex; flex-direction: column; }
+body { margin: 0; font: 13px/1.5 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--frame); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+input[type=checkbox] { accent-color: var(--ink); width: 14px; height: 14px; margin: 0; cursor: pointer; }
 
 /* top bar */
-.topbar { display: flex; align-items: center; gap: 14px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: #fff; }
-.brand { font-weight: 700; font-size: 14px; letter-spacing: -.01em; }
-.brand span { color: var(--accent); }
-.title { font-weight: 600; font-size: 14px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
-.chip { border: 1px solid var(--line); border-radius: 12px; padding: 1px 9px; font-size: 11.5px; color: var(--muted); background: #fff; white-space: nowrap; }
-.chip b { color: var(--text); font-weight: 600; }
+.topbar { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 18px; border-bottom: 1px solid var(--line); background: #fff; flex: none; }
+.brand { display: inline-flex; align-items: baseline; font-weight: 750; font-size: 21px; letter-spacing: -.035em; color: var(--ink); text-decoration: none; line-height: 1; padding-top: 4px; }
+.brand .o { position: relative; display: inline-block; }
+.brand .o::after { content: ""; position: absolute; left: 50%; top: -4px; width: 6px; height: 6px; border-top: 2.2px solid var(--accent); border-left: 2.2px solid var(--accent); border-radius: 1px; transform: translateX(-50%) rotate(45deg); }
+.brand .dot { color: var(--accent); }
+.brand .say { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 400; letter-spacing: 0; color: var(--faint); margin-left: 8px; }
+.divider { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+.title { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px; min-width: 0; }
+.title select { font: inherit; font-weight: 600; color: var(--text); border: 1px solid transparent; border-radius: 6px; padding: 5px 28px 5px 10px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2371717a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center; appearance: none; cursor: pointer; }
+.title select:hover { background-color: var(--hover); border-color: var(--line); }
+.home-link { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500; border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; background: #fff; box-shadow: var(--shadow); white-space: nowrap; }
+.home-link:hover { background: var(--hover); color: var(--text); }
+.chips { display: flex; gap: 6px; flex-wrap: nowrap; margin-left: auto; overflow: hidden; min-width: 0; flex: 0 1 auto; justify-content: flex-end; }
+.title, .brand, .divider { flex: none; }
+.chip { border: 1px solid var(--line); border-radius: 6px; padding: 3px 9px; font-size: 11.5px; color: var(--muted); background: #fff; white-space: nowrap; box-shadow: var(--shadow); }
+.chip b { color: var(--text); font-weight: 600; margin-left: 2px; }
 
 .app { flex: 1; display: flex; min-height: 0; }
 /* sidebar */
-.side { width: 236px; flex: none; background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 12px 0; }
-.side h4 { margin: 14px 16px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
-.nav a { display: flex; justify-content: space-between; align-items: center; padding: 5px 16px; color: var(--text); text-decoration: none; cursor: pointer; border-left: 3px solid transparent; }
+.side { width: 232px; flex: none; background: var(--frame); overflow: auto; padding: 14px 10px 20px; }
+.side h4 { margin: 18px 10px 6px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.side h4:first-child { margin-top: 2px; }
+.nav { display: flex; flex-direction: column; gap: 1px; }
+.nav a { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 6px; color: var(--text); text-decoration: none; cursor: pointer; font-weight: 450; }
 .nav a:hover { background: var(--hover); }
-.nav a.on { background: #fff; border-left-color: var(--accent); font-weight: 600; }
-.nav .n { color: var(--faint); font-size: 11.5px; font-weight: 400; }
-.side label { display: flex; gap: 6px; align-items: center; padding: 3px 16px; cursor: pointer; color: var(--text); }
-.side .hint { padding: 2px 16px 0 38px; color: var(--faint); font-size: 11.5px; }
+.nav a.on { background: #fff; font-weight: 600; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.nav .n { color: var(--muted); font-size: 11px; font-weight: 500; background: var(--active); border-radius: 10px; padding: 0 7px; min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.nav a.on .n { background: var(--hover); }
+.side label { display: flex; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 6px; cursor: pointer; color: var(--text); }
+.side label:hover { background: var(--hover); }
+.side label .n { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 500; background: var(--active); border-radius: 10px; padding: 0 7px; font-variant-numeric: tabular-nums; }
+.side .hint { padding: 2px 10px 0 32px; color: var(--faint); font-size: 11.5px; line-height: 1.45; }
 
-/* main */
-.main { flex: 1; overflow: auto; min-width: 0; }
-.page { padding: 18px 24px 40px; max-width: 1180px; }
-.page h1 { font-size: 18px; margin: 0 0 2px; }
-.sub { color: var(--muted); margin-bottom: 14px; }
-.panel { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 16px; background: #fff; }
-.panel > .ph { padding: 8px 14px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; gap: 10px; }
-.panel > .ph .t { font-weight: 600; }
+/* main: a white card inset in the grey frame */
+.main { flex: 1; overflow: auto; min-width: 0; background: #fff; border-left: 1px solid var(--line); border-top: 1px solid var(--line); border-top-left-radius: 12px; margin-top: 8px; }
+.page { padding: 22px 28px 48px; max-width: 1180px; }
+.page h1 { font-size: 19px; font-weight: 650; letter-spacing: -.015em; margin: 0 0 3px; }
+.sub { color: var(--muted); margin-bottom: 18px; }
+.panel { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 18px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+.panel > .ph { padding: 11px 16px; border-bottom: 1px solid var(--line-soft); display: flex; align-items: center; gap: 10px; }
+.panel > .ph .t { font-weight: 600; font-size: 13.5px; }
 .panel > .ph .r { margin-left: auto; color: var(--muted); font-size: 12px; display: flex; gap: 12px; align-items: center; }
-.panel > .pb { padding: 12px 14px; }
+.panel > .pb { padding: 14px 16px; }
 .legend { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
-.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
 /* pattern rate rows */
 .rows { width: 100%; border-collapse: collapse; }
 .rows th.num, table.list th.num { text-align: right; }
-.rows th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.rows td { padding: 6px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.rows th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.rows td { padding: 7px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+.rows tr:last-child td { border-bottom: none; }
 .rows tr.click { cursor: pointer; }
-.rows tr.faded td { opacity: .42; }
+.rows tr.faded td { opacity: .4; }
 table.fixed { table-layout: fixed; }
-.sigbar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--line-soft); background: #fbfcfd; font-size: 12px; color: var(--muted); }
-.sigbar label { display: flex; gap: 5px; align-items: center; cursor: pointer; color: var(--text); }
-.sigbar input[type=number] { width: 70px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; font: inherit; }
-.sigbar select { padding: 2px 6px; }
-.sigbar .count { margin-left: auto; color: var(--text); font-weight: 600; }
+.sigbar { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 9px 16px; border-bottom: 1px solid var(--line-soft); background: var(--side); font-size: 12px; color: var(--muted); }
+.sigbar label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); }
+.sigbar input[type=number] { width: 72px; border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font: inherit; background: #fff; box-shadow: var(--shadow); }
+.sigbar select { padding: 3px 7px; }
+.sigbar .count { margin-left: auto; color: var(--text); font-weight: 600; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 9px; }
 .rows tr.click:hover td { background: var(--hover); }
 .rows .lab { width: 34%; }
-.rows .lab .id { color: var(--faint); font-size: 11.5px; margin-right: 4px; }
+.rows .lab .id { color: var(--faint); font-size: 11px; margin-right: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 .rows .bars { width: 40%; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pos { color: #1a7f37; } .neg { color: var(--bad); }
+.pos { color: var(--good); } .neg { color: var(--bad); }
 .sig { font-weight: 600; }
 .bar-svg { display: block; width: 100%; height: 40px; }
 .bars-h { padding-bottom: 2px !important; }
@@ -79,60 +97,69 @@ table.fixed { table-layout: fixed; }
 
 /* tables */
 table.list { width: 100%; border-collapse: collapse; }
-table.list th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--side); position: sticky; top: 0; }
-table.list td { padding: 5px 10px; border-bottom: 1px solid var(--line-soft); }
+table.list th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11.5px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--side); position: sticky; top: 0; }
+table.list td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); }
 table.list tr.click { cursor: pointer; }
 table.list tr.click:hover td { background: var(--hover); }
-.tag { display: inline-block; border-radius: 10px; padding: 0 7px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.tag.baseline { border-color: var(--base); color: #3d6fa8; }
-.tag.intervention { border-color: var(--int); color: var(--int); }
-.pill { display: inline-block; border-radius: 3px; padding: 0 5px; margin: 1px 2px 1px 0; font-size: 11px; background: var(--accent-bg); color: #0550ae; }
-.pill.unv { background: #fff8c5; color: #7d4e00; }
-.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-input[type=search], select { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; background: #fff; }
-input[type=search] { width: 260px; }
-.btn { border: 1px solid var(--line); background: var(--side); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.tag { display: inline-block; border-radius: 6px; padding: 0 7px; font-size: 11px; font-weight: 500; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; background: #fff; }
+.tag.baseline { border-color: #c9dcf5; color: #3d6fa8; background: #f5f9ff; }
+.tag.intervention { border-color: #a9c8f3; color: #1d5fc4; background: #edf4ff; }
+.pill { display: inline-block; border-radius: 5px; padding: 0 6px; margin: 1px 3px 1px 0; font-size: 11px; font-weight: 500; background: var(--accent-bg); color: #1d4ed8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pill.unv { background: #fef9c3; color: #854d0e; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+input[type=search], select { border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font: inherit; background: #fff; color: var(--text); box-shadow: var(--shadow); }
+input[type=search] { width: 280px; }
+.toolbar select { max-width: 260px; }
+table.list td { white-space: nowrap; }
+table.list td:last-child { white-space: normal; }
+input:focus, select:focus { outline: 2px solid #bfd3fb; outline-offset: 0; border-color: var(--accent); }
+.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 11px; font: inherit; cursor: pointer; box-shadow: var(--shadow); }
 .btn:hover { background: var(--hover); }
-.crumbs { color: var(--muted); margin-bottom: 8px; }
-.crumbs a { color: var(--accent); cursor: pointer; text-decoration: none; }
+.crumbs { color: var(--muted); margin-bottom: 10px; font-size: 12.5px; }
+.crumbs a { color: var(--muted); cursor: pointer; text-decoration: none; }
+.crumbs a:hover { color: var(--text); text-decoration: underline; }
 
 /* transcript viewer */
-.tv { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
-.block { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; overflow: hidden; }
-.block .bh { display: flex; gap: 8px; align-items: center; padding: 4px 10px; background: var(--side); border-bottom: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); }
-.block .bh b { color: var(--text); text-transform: uppercase; letter-spacing: .04em; font-size: 10.5px; }
-.block .bb { padding: 8px 12px; white-space: pre-wrap; word-wrap: break-word; font-size: 12.5px; line-height: 1.55; }
+.tv { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.block { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.block .bh { display: flex; gap: 8px; align-items: center; padding: 6px 12px; background: var(--side); border-bottom: 1px solid var(--line-soft); font-size: 11.5px; color: var(--muted); }
+.block .bh b { color: var(--text); font-size: 11.5px; font-weight: 600; text-transform: capitalize; }
+.block .bb { padding: 10px 14px; white-space: pre-wrap; word-wrap: break-word; font-size: 12.5px; line-height: 1.6; }
 .block.ctx .bb { color: var(--muted); }
-mark { background: var(--hl); padding: 0 1px; border-radius: 2px; }
+mark { background: var(--hl); padding: 0 1px; border-radius: 3px; }
 mark.focus { background: var(--hl-strong); }
 .codes-side { position: sticky; top: 0; }
-.cs { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; }
+.cs { border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 11px; margin-bottom: 8px; cursor: pointer; background: #fff; box-shadow: var(--shadow); }
 .cs:hover { background: var(--hover); }
 .cs.on { border-color: var(--accent); background: var(--accent-bg); }
 .cs .cl { font-weight: 600; }
 .cs .cm { color: var(--muted); font-size: 11.5px; }
-.empty { color: var(--muted); padding: 20px; text-align: center; }
-.desc { color: var(--muted); max-width: 900px; }
-.note { color: var(--faint); font-size: 11.5px; margin-top: 8px; }
+.scope { border: 1px solid var(--line); border-radius: var(--radius); background: var(--side); padding: 10px 14px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 9px; }
+.scope-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.scope-l { width: 84px; flex: none; color: var(--muted); font-size: 12px; font-weight: 500; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--active); border-radius: 8px; }
+.seg-b { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; font: inherit; font-size: 12.5px; color: var(--muted); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.seg-b:hover { color: var(--text); }
+.seg-b.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(24, 24, 27, .1); }
+.seg-b .n, .opt .n { color: var(--muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; }
+.scope-sep { width: 1px; height: 16px; background: var(--line); }
+.empty { color: var(--muted); padding: 24px; text-align: center; }
+.desc { color: var(--muted); max-width: 900px; line-height: 1.6; }
+.note { color: var(--faint); font-size: 11.5px; margin-top: 8px; line-height: 1.5; }
 </style>
 </head>
 <body>
 <div class="topbar">
-  <div class="brand">doppel<span>.</span></div>
-  <div class="title">__TITLE__</div>
+  <a class="brand" id="home" title="doppel: said DOP-pel, /ˈdɒp.əl/">d<span class="o">o</span>ppel<span class="dot">.</span></a>
+  <div class="divider"></div>
+  <div class="title" id="study-title">__TITLE__</div>
   <div class="chips" id="chips"></div>
 </div>
 <div class="app">
   <div class="side">
     <h4>Views</h4>
     <div class="nav" id="nav-views"></div>
-    <h4>Outcome</h4>
-    <div class="nav" id="nav-outcomes"></div>
-    <h4>Transcripts</h4>
-    <div id="nav-groups"></div>
-    <h4>Labels</h4>
-    <label><input type="checkbox" id="unverified"> count unverified as present</label>
-    <div class="hint">The judge reported the pattern, but no quote could be verified.</div>
   </div>
   <div class="main" id="main"></div>
 </div>
@@ -209,6 +236,16 @@ function rate(entries, code) {
 }
 
 // ---------- chrome ----------
+function studyPicker() {
+  // With several studies, the title becomes a dropdown that switches study (keeping the view only if it makes sense there).
+  const studies = D.meta.studies || [];
+  if (!studies.length) return;
+  document.getElementById('home').href = D.meta.index || '#';
+  const pick = el('select', {title: 'Switch study'}, ...studies.map(st => el('option', {value: st.href, selected: st.current}, st.title)));
+  pick.onchange = () => { location.href = pick.value; };
+  document.getElementById('study-title').replaceChildren(pick, ' ', el('a', {className: 'home-link', href: D.meta.index}, 'All studies'));
+}
+
 function chips() {
   const all = Object.values(T), missing = all.filter(t => Object.values(t.labels)[0]?.[0] === 'missing').length;
   const c = document.getElementById('chips');
@@ -223,16 +260,6 @@ function nav() {
   document.getElementById('nav-views').replaceChildren(...views.map(([v, name]) => {
     const a = el('a', {className: state.view === v || (v === 'overview' && state.view === 'code') ? 'on' : ''}, name);
     a.onclick = () => go({view: v, code: null, item: null}); return a;
-  }));
-  const outcomes = [[null, 'All outcomes'], ...OUTCOMES.map(o => [o, human(o)])];
-  document.getElementById('nav-outcomes').replaceChildren(...outcomes.map(([o, name]) => {
-    const a = el('a', {className: state.outcome === o ? 'on' : ''}, name, el('span', {className: 'n'}, String(items({outcome: o}).length)));
-    a.onclick = () => go({outcome: o, view: ['overview', 'code', 'transcripts'].includes(state.view) ? state.view : 'overview'}); return a;
-  }));
-  document.getElementById('nav-groups').replaceChildren(...GROUPS.map(g => {
-    const box = el('input', {type: 'checkbox', checked: state.groups.has(g)});
-    box.onchange = () => { box.checked ? state.groups.add(g) : state.groups.delete(g); if (!state.groups.size) { state.groups.add(g); box.checked = true; } go({}); };
-    return el('label', {}, box, human(g), el('span', {className: 'n', style: 'color:var(--faint);margin-left:auto'}, String(Object.values(T).filter(t => t.group === g).length)));
   }));
 }
 
@@ -255,7 +282,6 @@ function fromHash() {
   const g = q.get('groups'), kept = g ? g.split(',').filter(x => GROUPS.includes(x)) : [];
   state.groups = new Set(kept.length ? kept : GROUPS);
   if ((state.view === 'code' && !CODE[state.code]) || (state.view === 'transcript' && !T[state.item])) Object.assign(state, {view: 'overview', code: null, item: null});
-  document.getElementById('unverified').checked = state.unverified;
 }
 function go(change) {
   Object.assign(state, change);
@@ -310,6 +336,24 @@ function outcomeStack() {
   return s;
 }
 
+function scopeBar() {
+  // Filters for the pattern-rate pages: which outcome, which transcript sets, and how to count unverified labels.
+  const tabs = el('div', {className: 'seg'}, ...[[null, 'All outcomes'], ...OUTCOMES.map(o => [o, human(o)])].map(([o, name]) => {
+    const b = el('button', {className: 'seg-b' + (state.outcome === o ? ' on' : '')}, name, el('span', {className: 'n'}, String(items({outcome: o}).length)));
+    b.onclick = () => go({outcome: o}); return b;
+  }));
+  const sets = GROUPS.map(g => {
+    const box = el('input', {type: 'checkbox', checked: state.groups.has(g)});
+    box.onchange = () => { box.checked ? state.groups.add(g) : state.groups.delete(g); if (!state.groups.size) { state.groups.add(g); box.checked = true; } go({}); };
+    return el('label', {className: 'opt'}, box, human(g), el('span', {className: 'n'}, String(Object.values(T).filter(t => t.group === g).length)));
+  });
+  const unv = el('input', {type: 'checkbox', checked: state.unverified}); unv.onchange = () => go({unverified: unv.checked});
+  return el('div', {className: 'scope'},
+    el('div', {className: 'scope-row'}, el('span', {className: 'scope-l'}, 'Outcome'), tabs),
+    el('div', {className: 'scope-row'}, el('span', {className: 'scope-l'}, 'Transcripts'), ...sets, el('span', {className: 'scope-sep'}),
+      el('label', {className: 'opt', title: 'The judge reported the pattern, but no quote could be verified.'}, unv, 'count unverified as present')));
+}
+
 // ---------- views ----------
 function overview() {
   const scope = state.outcome ? `${human(state.outcome)} transcripts` : 'all transcripts';
@@ -341,6 +385,7 @@ function overview() {
   return [
     el('h1', {}, 'Pattern rates: baseline vs intervention'),
     el('div', {className: 'sub'}, `Share of ${scope} in which the judge found each pattern with a verified quote. Click a pattern for its definition, breakdown and transcripts.`),
+    scopeBar(),
     el('div', {className: 'panel'}, el('div', {className: 'ph'}, el('span', {className: 't'}, 'Final outcomes'), el('span', {className: 'r'}, 'from the eval\'s scorer')),
       el('div', {className: 'pb'}, outcomeStack(), el('div', {className: 'legend', style: 'margin-top:8px'}, ...OUTCOMES.map(o => el('span', {}, el('span', {className: 'sw', style: `background:${OUTCOME_COLOR[o] || '#ccc'}`}), human(o)))))),
     el('div', {className: 'panel'},
@@ -355,7 +400,7 @@ function overview() {
 function codeView() {
   const c = CODE[state.code];
   const head = [el('div', {className: 'crumbs'}, (() => { const a = el('a', {}, 'Pattern rates'); a.onclick = () => go({view: 'overview', code: null}); return a; })(), ` / ${c.id}`),
-    el('h1', {}, c.label), el('div', {className: 'desc'}, c.description)];
+    el('h1', {}, c.label), el('div', {className: 'desc', style: 'margin-bottom:16px'}, c.description), scopeBar()];
   // breakdown by outcome
   const table = el('table', {className: 'rows'}, el('thead', {}, el('tr', {}, el('th', {}, 'Outcome'), axisHeader('Share of transcripts (95% CI)'), el('th', {className: 'num'}, 'Baseline'), el('th', {className: 'num'}, 'Intervention'), el('th', {className: 'num'}, 'Fisher p'))));
   const body = el('tbody');
@@ -408,8 +453,12 @@ function transcriptsView() {
     const es = items({outcome: state.outcome}).filter(([, t]) => (!state.armFilter || t.arm === state.armFilter) && (!state.codeFilter || hasCode(t, state.codeFilter)) && (!q || t.blocks.some(b => b[2].toLowerCase().includes(q))));
     return el('div', {}, el('div', {className: 'ph', style: 'padding:8px 14px;border-bottom:1px solid var(--line-soft);color:var(--muted)'}, `${es.length} transcripts`), transcriptTable(es, state.codeFilter || null));
   };
-  return [el('h1', {}, 'Transcripts'), el('div', {className: 'sub'}, state.outcome ? `Outcome: ${human(state.outcome)}` : 'All outcomes'),
-    el('div', {className: 'toolbar'}, search, sel('armFilter', ARMS.map(a => [a, a]), 'Any arm'), sel('codeFilter', CODES.map(c => [c.id, `${c.id} · ${c.label}`]), 'Any pattern')),
+  const outcomeSel = el('select', {}, el('option', {value: ''}, 'Any outcome'), ...OUTCOMES.map(o => el('option', {value: o, selected: state.outcome === o}, human(o))));
+  outcomeSel.onchange = () => go({outcome: outcomeSel.value || null});
+  const setSel = el('select', {}, el('option', {value: ''}, 'Any set'), ...GROUPS.map(g => el('option', {value: g, selected: state.groups.size === 1 && state.groups.has(g)}, human(g))));
+  setSel.onchange = () => { state.groups = new Set(setSel.value ? [setSel.value] : GROUPS); go({}); };
+  return [el('h1', {}, 'Transcripts'), el('div', {className: 'sub'}, 'Every annotated transcript. Filter, search the text, and click one to read it with the judge\'s quotes highlighted.'),
+    el('div', {className: 'toolbar'}, search, sel('armFilter', ARMS.map(a => [a, a]), 'Any arm'), outcomeSel, setSel, sel('codeFilter', CODES.map(c => [c.id, `${c.id} · ${c.label}`]), 'Any pattern')),
     el('div', {className: 'panel', id: 'tlist'}, listFor())];
 }
 
@@ -481,8 +530,8 @@ function stabilityView() {
   const ay = svgEl('text', {x: 10, y: H / 2, 'font-size': 11, 'text-anchor': 'middle', fill: '#1f2328', transform: `rotate(-90 10 ${H / 2})`}); ay.textContent = human(g2); s.append(ay);
   const saved = state.groups, rows = [];
   for (const c of CODES) {
-    state.groups = new Set([g1]); const a = rate(items({outcome: state.outcome}), c.id);
-    state.groups = new Set([g2]); const b = rate(items({outcome: state.outcome}), c.id);
+    state.groups = new Set([g1]); const a = rate(items(), c.id);
+    state.groups = new Set([g2]); const b = rate(items(), c.id);
     rows.push({c, a, b});
     const dot = svgEl('circle', {cx: x(a.p), cy: y(b.p), r: 5, fill: 'var(--int)', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:pointer'});
     const tt = svgEl('title'); tt.textContent = `${c.id} · ${c.label}\n${human(g1)}: ${pct(a.p)} (${a.k}/${a.n})\n${human(g2)}: ${pct(b.p)} (${b.k}/${b.n})`; dot.append(tt);
@@ -495,7 +544,7 @@ function stabilityView() {
     el('tbody', {}, ...rows.sort((p, q) => Math.abs(q.a.p - q.b.p) - Math.abs(p.a.p - p.b.p)).map(r => el('tr', {}, el('td', {className: 'lab'}, el('span', {className: 'id'}, r.c.id), r.c.label),
       el('td', {className: 'num'}, `${pct(r.a.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.a.k}/${r.a.n}`)), el('td', {className: 'num'}, `${pct(r.b.p)} `, el('span', {style: 'color:var(--faint)'}, `${r.b.k}/${r.b.n}`)),
       el('td', {className: 'num'}, fmtPts(r.b.p - r.a.p))))));
-  return [el('h1', {}, 'Stability'), el('div', {className: 'sub'}, `Each pattern's rate in the ${human(g1)} set against the ${human(g2)} set (both arms). Points near the dashed line mean the codebook finds patterns at the same rate in transcripts it was never built from.`),
+  return [el('h1', {}, 'Stability'), el('div', {className: 'sub'}, `Each pattern's rate in the ${human(g1)} set against the ${human(g2)} set (both arms, all outcomes). Points near the dashed line mean the codebook finds patterns at the same rate in transcripts it was never built from.`),
     el('div', {className: 'panel'}, el('div', {className: 'pb'}, s)), el('div', {className: 'panel'}, el('div', {className: 'pb', style: 'padding:0 6px'}, table))];
 }
 
@@ -504,8 +553,8 @@ function render() {
   const views = {overview, code: codeView, transcripts: transcriptsView, transcript: transcriptView, outcomes: outcomesView, stability: stabilityView};
   document.getElementById('main').replaceChildren(el('div', {className: 'page'}, ...views[state.view]()));
 }
-document.getElementById('unverified').onchange = e => go({unverified: e.target.checked});
 fromHash();
+studyPicker();
 render();
 </script>
 </body>

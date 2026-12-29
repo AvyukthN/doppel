@@ -18,8 +18,13 @@ TEMPLATE = Path(__file__).parent / "viewer.html"
 
 
 def build_viewer(annotation_dir: str | Path, codebook: str | Path, transcripts: list[Transcript], out: str | Path,
-                 title: str = "Doppel study", model: str = "", cost: float = 0.0) -> Path:
-    """Write the viewer to `out`. `transcripts` must include every annotated transcript (to show its text)."""
+                 title: str = "Doppel study", model: str = "", cost: float = 0.0,
+                 studies: list[dict[str, Any]] | None = None, index: str = "index.html") -> Path:
+    """Write the viewer to `out`. `transcripts` must include every annotated transcript (to show its text).
+
+    `studies` lists every study page as {"title", "href"} (hrefs relative to `out`) to show a study switcher;
+    the entry whose href is `out`'s file name is marked as the current one. `index` is the study list page.
+    """
     folder = Path(annotation_dir)
     codes, sha = read_codebook(codebook)
     labels = pq.read_table(folder / "labels.parquet").to_pylist()
@@ -43,7 +48,8 @@ def build_viewer(annotation_dir: str | Path, codebook: str | Path, transcripts: 
         items[iid]["evidence"] = rows
 
     data = {"codes": [{"id": c.id, "label": c.label, "description": c.description} for c in codes],
-            "transcripts": items, "meta": {"model": model, "codebook_sha256": sha, "cost": cost}}
+            "transcripts": items, "meta": {"model": model, "codebook_sha256": sha, "cost": cost, "index": index,
+                     "studies": [{**s, "current": s["href"] == Path(out).name} for s in studies or []]}}
     payload = json.dumps(data).replace("</", "<\\/")  # keep transcript text from closing the script tag
     html = TEMPLATE.read_text().replace("__TITLE__", _escape(title)).replace("__DATA__", payload)
     path = Path(out)
@@ -53,3 +59,16 @@ def build_viewer(annotation_dir: str | Path, codebook: str | Path, transcripts: 
 
 def _escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+INDEX_TEMPLATE = Path(__file__).parent / "studies.html"
+
+
+def build_index(studies: list[dict[str, Any]], out: str | Path, title: str = "Doppel studies") -> Path:
+    """Write a page listing studies. Each study is a dict with "title", "href" and any of "model", "transcripts",
+    "patterns", "passing", "cost" and "description"; the missing ones are left blank."""
+    payload = json.dumps({"title": title, "studies": studies}).replace("</", "<\\/")
+    html = INDEX_TEMPLATE.read_text().replace("__TITLE__", _escape(title)).replace("__DATA__", payload)
+    path = Path(out)
+    path.write_text(html)
+    return path
